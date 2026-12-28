@@ -10,9 +10,29 @@
   box-sizing: border-box;
 }
 html {
+  --text: #fff4de;
+  --muted: #cfc8dd;
+  --accent: #ffad86;
+  --shadow: #b84b65;
+  --title-edge: #c55761;
+  --title-depth: #582954;
+  --card: #1b182f;
+  --control: #100e2180;
+}
+html.night {
+  --text: #e2faff;
+  --muted: #c4d6f6;
+  --accent: #83e8ef;
+  --shadow: #4268ab;
+  --title-edge: #579ed6;
+  --title-depth: #313a89;
+  --card: #171b37;
+  --control: #0b1a42bf;
+}
+html {
   scroll-behavior: smooth;
   background: #100e21;
-  color: #fff4de;
+  color: var(--text);
   font:
     18px Space,
     sans-serif;
@@ -55,7 +75,7 @@ nav {
   gap: 4px;
 }
 nav > * {
-  background: #100e2180;
+  background: var(--control);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -80,7 +100,7 @@ a {
 }
 a:hover,
 button:hover {
-  color: #ffaf87;
+  color: var(--accent);
 }
 .intro {
   position: absolute;
@@ -99,8 +119,8 @@ h1 {
   font-size: min(19vw, 34vh, 330px);
   margin-left: -0.025em;
   text-shadow:
-    0 0.035em #c55761,
-    0 0.065em #582954;
+    0 0.035em var(--title-edge),
+    0 0.065em var(--title-depth);
 }
 .intro p {
   text-shadow:
@@ -123,7 +143,7 @@ h2 {
   grid-template-columns: 55% 1fr;
   align-items: center;
   gap: 4%;
-  background: #1b182f;
+  background: var(--card);
   padding: clamp(14px, 2vw, 30px);
   border-radius: 26px;
 }
@@ -138,13 +158,13 @@ img {
 
 h3 {
   font-size: clamp(44px, 5vw, 78px);
-  color: #ffad86;
+  color: var(--accent);
 }
 
 .project p {
   margin: 20px 0 28px;
   line-height: 1.55;
-  color: #cfc8dd;
+  color: var(--muted);
 }
 @media (max-width: 760px) {
   header {
@@ -240,12 +260,12 @@ h3 {
   min-width: 46px;
   gap: 12px;
   color: #100e21;
-  background: #ffad86;
-  box-shadow: 0 4px #b84b65;
+  background: var(--accent);
+  box-shadow: 0 4px var(--shadow);
 }
 .actions a:hover,
 .actions a:focus-visible {
-  background: #fff4de;
+  background: var(--text);
   transform: translateY(-2px);
 }
 .actions svg {
@@ -258,5 +278,5 @@ h3 {
 small {
   display: block;
   margin-top: 20px;
-  color: #cfc8dd;
+  color: var(--muted);
 }

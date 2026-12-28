@@ -1,7 +1,15 @@
 const canvas = document.querySelector('canvas')
 const ctx = canvas.getContext('2d')
 const toggle = document.querySelector('button')
-let night = false
+let night = document.documentElement.classList.contains('night')
+
+function syncTheme() {
+  document.documentElement.classList.toggle('night', night)
+  toggle.textContent = night ? '☀' : '☾'
+  toggle.title = night ? 'Switch to sunset' : 'Switch to night'
+  toggle.setAttribute('aria-label', toggle.title)
+}
+syncTheme()
 
 function buildScene() {
   const mobile = canvas.clientWidth <= 760
@@ -284,10 +292,12 @@ toggle.onclick = () => {
   snapshot.height = canvas.height
   snapshot.getContext('2d').drawImage(canvas, 0, 0)
   night = !night
-  document.body.classList.toggle('night', night)
-  toggle.textContent = night ? '☀' : '☾'
-  toggle.title = night ? 'Switch to sunset' : 'Switch to night'
-  toggle.setAttribute('aria-label', toggle.title)
+  syncTheme()
+  try {
+    localStorage.setItem('poe-theme', night ? 'night' : 'sunset')
+  } catch {
+    // Keep the toggle usable even if storage is unavailable.
+  }
   rebuild()
   if (!reduced.matches) {
     previous = snapshot

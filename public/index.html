@@ -5,8 +5,17 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#100e21" />
     <title>Poe — Games &amp; web experiments</title>
-    <link rel="stylesheet" href="style.css?v=111a3bd" />
-    <script src="sky.js?v=111a3bd" defer></script>
+    <script>
+      try {
+        if (localStorage.getItem('poe-theme') === 'night') {
+          document.documentElement.classList.add('night')
+        }
+      } catch {
+        // Storage can be blocked by browser privacy settings.
+      }
+    </script>
+    <link rel="stylesheet" href="style.css?v=theme2" />
+    <script src="sky.js?v=theme2" defer></script>
   </head>
   <body>
     <header>
