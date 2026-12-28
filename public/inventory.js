@@ -16,6 +16,45 @@
   let cards = [...sections[active].children]
   let reveal = []
   let lid = null
+  let bagScale = 1
+  function paintSatchel(open) {
+    const edge = '#130f28'
+    const gold = '#ffbc61'
+    const box = (x, y, w, h, color) => {
+      ink.fillStyle = color
+      ink.fillRect(x, y, w, h)
+    }
+    // A hinged flap behind the document pocket.
+    const flap = 5 - Math.round(6 * open)
+    box(6, flap - 4, 8, 5, edge)
+    box(7, flap - 3, 6, 3, gold)
+    box(8, flap - 2, 4, 2, edge)
+    box(-1, flap, 22, 10, edge)
+    box(0, flap + 1, 20, 8, '#225168')
+    box(1, flap + 1, 18, 1, '#63d4be')
+    box(-1, 7, 22, 12, edge)
+    box(0, 8, 20, 10, '#19334c')
+    const paper = 8 - Math.round(12 * open)
+    box(4, paper, 12, 11, edge)
+    box(5, paper + 1, 10, 10, '#ffe5ae')
+    box(6, paper + 2, 3, 3, '#be5346')
+    box(10, paper + 2, 4, 1, '#77455a')
+    box(10, paper + 4, 3, 1, '#77455a')
+    box(6, paper + 6, 8, 1, '#b97a56')
+    box(6, paper + 8, 6, 1, '#b97a56')
+    box(-1, 9, 22, 10, edge)
+    box(0, 10, 20, 8, '#21516a')
+    box(1, 10, 18, 6, '#298982')
+    box(1, 10, 18, 1, '#83ead2')
+    for (const x of [2, 16]) {
+      box(x, 10, 2, 8, '#60364a')
+      box(x, 11, 2, 2, gold)
+    }
+    box(7, 10, 6, 5, edge)
+    box(8, 10, 4, 4, gold)
+    box(8, 10, 4, 1, '#fff6b1')
+    box(9, 12, 2, 1, '#804048')
+  }
   const clamp = (n) => Math.max(0, Math.min(1, n))
   const ease = (n) => n * n * (3 - 2 * n)
   let start, end, panels, distance, pinAt
@@ -89,7 +128,8 @@
       ? 1
       : clamp(y / Math.max(1, panels[0].from - 65))
     const travel = ease(fall)
-    const open = lid ?? openingAt(y)
+    const skills = cards[0] === overview && travel === 1
+    const open = lid ?? (skills ? 1 : openingAt(y))
     const scale = (start.width * 24) / 18 / end.width
     const dx = (start.x - end.x) * (1 - travel)
     const dy =
@@ -98,8 +138,9 @@
     sprite.style.visibility = y || reduced.matches ? 'visible' : 'hidden'
     pack.style.pointerEvents = y && !reduced.matches ? 'none' : ''
     ink.clearRect(-8, -8, 36, 34)
-    paintPack(ink, burning, open, 1 - travel)
-    sprite.style.transform = pose(dx, dy, 0, size)
+    if (skills) paintSatchel(open)
+    else paintPack(ink, burning, open, 1 - travel)
+    sprite.style.transform = pose(dx, dy, 0, size * bagScale)
 
     cards.forEach((card, i) => {
       const panel = panels[i]
@@ -135,7 +176,8 @@
     let last = performance.now()
     let elapsed = 0
     const initialY = scrollY
-    const initialLid = openingAt(initialY)
+    const skills = cards[0] === overview
+    const initialLid = skills ? 1 : openingAt(initialY)
     const visible = panels
       .map((p, i) => i)
       .filter((i) => {
@@ -153,18 +195,20 @@
     const gap = 22
     const interval = cardTime + gap
     const flight = Math.max(0, visible.length * interval - gap)
-    const total = flight + flapTime
+    const swap = 130
+    const total = flight + flapTime + swap
     return new Promise((resolve) => {
       function step(now) {
         elapsed = reduced.matches
           ? total
           : Math.min(total, elapsed + Math.min(40, Math.max(0, now - last)))
         last = now
-        const moving = unpack ? elapsed : elapsed - flapTime
+        const moving = unpack ? elapsed - swap : elapsed - flapTime
         const flap = unpack ? total - elapsed : elapsed
-        lid =
-          initialLid +
-          (1 - initialLid) * ease(clamp(flap / Math.max(1, flapTime)))
+        bagScale = ease(clamp((unpack ? elapsed : total - elapsed) / swap))
+        lid = skills
+          ? ease(clamp((unpack ? moving : total - elapsed - swap) / 280))
+          : initialLid + (1 - initialLid) * ease(clamp(flap / Math.max(1, flapTime)))
         reveal = panels.map((p, i) => {
           const rank = visible.indexOf(i)
           if (rank < 0) return unpack ? 1 : 0
