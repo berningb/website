@@ -14,7 +14,7 @@
         // Storage can be blocked by browser privacy settings.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=spill2" />
+    <link rel="stylesheet" href="style.css?v=tabs1" />
     <script src="/projects.js" defer></script>
     <script src="camp.js?v=spill1" defer></script>
     <script src="seasons.js?v=spill1" defer></script>
@@ -25,7 +25,8 @@
     <script src="ambience.js" defer></script>
     <script src="sky.js?v=spill1" defer></script>
     <script src="collectibles.js" defer></script>
-    <script src="inventory.js?v=spill2" defer></script>
+    <script src="inventory.js?v=tabs1" defer></script>
+    <script src="experiments.js?v=tabs1" defer></script>
     <script src="tracer.js" defer></script>
   </head>
   <body>
@@ -146,143 +147,191 @@
         <a class="journal-action" href="https://github.com/berningb/website/issues/new?title=Hello%20Poe" target="_blank" rel="noopener">Write a public note on GitHub ↗</a>
       </dialog>
     </header>
-    <main id="work" aria-labelledby="project-title" tabindex="-1">
+    <main id="work" aria-label="Poe’s backpack" tabindex="-1">
       <div class="unpack">
-        <h2 id="project-title">Projects</h2>
         <div class="drop">
           <canvas id="falling-pack" width="24" height="20" aria-hidden="true"></canvas>
         </div>
+        <div role="tablist" aria-label="Backpack contents">
+          <button role="tab" id="projects-tab" aria-selected="true" aria-controls="projects">Projects</button>
+          <button role="tab" id="skills-tab" aria-selected="false" aria-controls="skills" tabindex="-1">Skills</button>
+          <button role="tab" id="experiments-tab" aria-selected="false" aria-controls="experiments" tabindex="-1">Experiments</button>
+        </div>
       </div>
       <output id="loot" aria-live="polite"></output>
-      <article class="project hearth" id="item-hearth">
-        <div
-          class="cover"
-          role="img"
-          aria-label="A windmill turns beside cottages and a flickering campfire"
-        ></div>
-        <div>
-          <h3>Hearth</h3>
-          <small class="updated"
-            >Last updated <time datetime="2026-12-27">Dec 27, 2026</time></small
-          >
-          <p>
-            Build a settlement, assign villagers to jobs, and craft what they
-            need to survive. Keep the town fed and defend it from raids.
-          </p>
-          <div class="actions">
-            <a
-              aria-label="Download Hearth for Windows"
-              title="Download Hearth for Windows"
-              href="https://github.com/berningb/hearth/releases/latest/download/Hearth.exe"
-              download
+      <section id="projects" role="tabpanel" aria-labelledby="projects-tab">
+        <article class="project hearth" id="item-hearth">
+          <div
+            class="cover"
+            role="img"
+            aria-label="A windmill turns beside cottages and a flickering campfire"
+          ></div>
+          <div>
+            <h3>Hearth</h3>
+            <small class="updated"
+              >Last updated <time datetime="2026-12-27">Dec 27, 2026</time></small
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linejoin="round"
-                stroke-linecap="round"
+            <p>
+              Build a settlement, assign villagers to jobs, and craft what they
+              need to survive. Keep the town fed and defend it from raids.
+            </p>
+            <div class="actions">
+              <a
+                aria-label="Download Hearth for Windows"
+                title="Download Hearth for Windows"
+                href="https://github.com/berningb/hearth/releases/latest/download/Hearth.exe"
+                download
               >
-                <path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6" />
-              </svg>
-            </a>
-            <a
-              href="https://github.com/berningb/hearth"
-              aria-label="Hearth source on GitHub"
-              title="Source on GitHub"
-            >
-              <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-                <use href="#github-mark" />
-              </svg>
-            </a>
-          </div>
-        </div>
-      </article>
-      <article class="project vortex" id="item-vortex">
-        <div
-          class="cover"
-          role="img"
-          aria-label="Two banners flying above castles under a spiral of stars"
-        ></div>
-        <div>
-          <h3>Vortex Wars</h3>
-          <small class="updated"
-            >Last updated <time datetime="2026-12-11">Dec 11, 2026</time></small
-          >
-          <p>
-            Choose a commander and fight for territory one hex at a time. Play a
-            quick skirmish, take on the campaign, or design your own battlefield
-            in Map Workshop.
-          </p>
-          <div class="actions">
-            <a
-              href="https://vortex-wars.fiish.workers.dev/"
-              aria-label="Play Vortex Wars in browser"
-              title="Play in browser"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6" />
+                </svg>
+              </a>
+              <a
+                href="https://github.com/berningb/hearth"
+                aria-label="Hearth source on GitHub"
+                title="Source on GitHub"
               >
-                <path
-                  d="M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2"
-                />
-              </svg>
-            </a>
-            <a
-              href="https://github.com/berningb/vortex-wars"
-              aria-label="Vortex Wars source on GitHub"
-              title="Source on GitHub"
-              ><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-                <use href="#github-mark" /></svg
-            ></a>
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                  <use href="#github-mark" />
+                </svg>
+              </a>
+            </div>
           </div>
-        </div>
-      </article>
-      <article class="project bender" id="item-bender">
-        <div
-          class="cover"
-          role="img"
-          aria-label="Four elemental fighters dueling on a stone platform above waterfalls"
-        ></div>
-        <div>
-          <h3>Bender Arena</h3>
-          <small class="updated"
-            >Last updated <time datetime="2026-12-27">Dec 27, 2026</time></small
-          >
-          <p>
-            Four benders enter the River Crown arena. Pick an element, time your
-            abilities, and be the last one standing.
-          </p>
-          <div class="actions">
-            <a
-              aria-label="Download Bender Arena demo"
-              title="Download Bender Arena demo"
-              href="/bender-arena.zip"
-              download
+        </article>
+        <article class="project vortex" id="item-vortex">
+          <div
+            class="cover"
+            role="img"
+            aria-label="Two banners flying above castles under a spiral of stars"
+          ></div>
+          <div>
+            <h3>Vortex Wars</h3>
+            <small class="updated"
+              >Last updated <time datetime="2026-12-11">Dec 11, 2026</time></small
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linejoin="round"
-                stroke-linecap="round"
+            <p>
+              Choose a commander and fight for territory one hex at a time. Play a
+              quick skirmish, take on the campaign, or design your own battlefield
+              in Map Workshop.
+            </p>
+            <div class="actions">
+              <a
+                href="https://vortex-wars.fiish.workers.dev/"
+                aria-label="Play Vortex Wars in browser"
+                title="Play in browser"
               >
-                <path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6" />
-              </svg>
-            </a>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path
+                    d="M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2"
+                  />
+                </svg>
+              </a>
+              <a
+                href="https://github.com/berningb/vortex-wars"
+                aria-label="Vortex Wars source on GitHub"
+                title="Source on GitHub"
+                ><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                  <use href="#github-mark" /></svg
+              ></a>
+            </div>
           </div>
-          <small>Unzip and open index.html in your browser.</small>
-        </div>
-      </article>
+        </article>
+        <article class="project bender" id="item-bender">
+          <div
+            class="cover"
+            role="img"
+            aria-label="Four elemental fighters dueling on a stone platform above waterfalls"
+          ></div>
+          <div>
+            <h3>Bender Arena</h3>
+            <small class="updated"
+              >Last updated <time datetime="2026-12-27">Dec 27, 2026</time></small
+            >
+            <p>
+              Four benders enter the River Crown arena. Pick an element, time your
+              abilities, and be the last one standing.
+            </p>
+            <div class="actions">
+              <a
+                aria-label="Download Bender Arena demo"
+                title="Download Bender Arena demo"
+                href="/bender-arena.zip"
+                download
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6" />
+                </svg>
+              </a>
+            </div>
+            <small>Unzip and open index.html in your browser.</small>
+          </div>
+        </article>
+      </section>
+      <section id="skills" role="tabpanel" aria-labelledby="skills-tab" tabindex="0" hidden>
+        <article class="project skill">
+          <div class="badge"><img alt="" src="/hatchet.svg"></div>
+          <div>
+            <h3>Game systems</h3>
+            <p>In Hearth, villagers need food, shelter and time to work. I build the rules that connect those needs to the choices you make.</p>
+            <small>Settlement simulation · Resource management · Combat</small>
+          </div>
+        </article>
+        <article class="project skill">
+          <div class="badge"><img alt="" src="/spyglass.svg"></div>
+          <div>
+            <h3>Pixel animation</h3>
+            <p>Watch Poe put down his book when you light the fire. I use small movements like that to give a scene personality.</p>
+            <small>Canvas 2D · Sprite animation · Lighting</small>
+          </div>
+        </article>
+        <article class="project skill">
+          <div class="badge"><img alt="" src="/compass.svg"></div>
+          <div>
+            <h3>Interactive websites</h3>
+            <p>This portfolio doubles as a campsite. I connect the scenery to touch, keyboard and scroll controls so you can explore it on different devices.</p>
+            <small>JavaScript · CSS · Cloudflare Workers</small>
+          </div>
+        </article>
+      </section>
+      <section id="experiments" role="tabpanel" aria-labelledby="experiments-tab" hidden>
+        <article class="project">
+          <button class="demo" id="sky-demo" aria-label="Switch the lake between day and night"><canvas width="240" height="135"></canvas></button>
+          <div>
+            <h3>Two skies</h3>
+            <p>Tap the lake to switch between daylight and starlight. Watch the reflections change with the sky.</p>
+          </div>
+        </article>
+        <article class="project">
+          <button class="demo" id="spark-demo" aria-label="Launch fireworks"><canvas width="240" height="135"></canvas></button>
+          <div>
+            <h3>Firefly festival</h3>
+            <p>Tap anywhere above the pines to set off a firework. Try a few in a row to fill the sky.</p>
+          </div>
+        </article>
+      </section>
       <button id="repack">Back to camp ↑</button>
     </main>
   </body>

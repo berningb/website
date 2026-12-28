@@ -5,7 +5,13 @@
   const ink = sprite.getContext('2d')
   ink.translate(2, 1)
   const bar = work.querySelector('.unpack')
-  const cards = [...work.querySelectorAll('.project')]
+  const tabs = [...bar.querySelectorAll('[role=tab]')]
+  const sections = tabs.map((tab) => field(tab.getAttribute('aria-controls')))
+  let active = 0,
+    requested = 0,
+    switching = false
+  let cards = [...sections[active].children]
+  let reveal = 1
   const clamp = (n) => Math.max(0, Math.min(1, n))
   const ease = (n) => n * n * (3 - 2 * n)
   let start, end, panels, distance, pinAt
@@ -43,6 +49,19 @@
       previous = to
       return { ...point, from, to }
     })
+    // Short sections can run out of scroll before their last card lands.
+    const available = Math.min(
+      work.offsetTop + work.offsetHeight - innerHeight - 2,
+      active === 1 ? pinAt : Infinity,
+    )
+    if (previous > available) {
+      const first = distance * 0.46
+      const ratio = (available - first) / (previous - first)
+      for (const p of panels) {
+        p.from = first + (p.from - first) * ratio
+        p.to = first + (p.to - first) * ratio
+      }
+    }
     settled = false
     spill()
   }
@@ -50,7 +69,7 @@
   function spill() {
     const y = Math.max(0, scrollY)
     const progress = reduced.matches ? 1 : clamp(y / distance)
-    if (settled && y >= panels.at(-1).to) return
+    if (!switching && settled && y >= panels.at(-1).to) return
     settled = y >= panels.at(-1).to
     const fall = clamp(progress / 0.46)
     const bounce = Math.sin(Math.PI * clamp((progress - 0.46) / 0.19))
@@ -69,24 +88,96 @@
     const opening = end.y + end.width * 0.22 + Math.max(0, y - pinAt)
     cards.forEach((card, i) => {
       const panel = panels[i]
-      const t = reduced.matches
+      const scrollAmount = reduced.matches
         ? 1
         : ease(clamp((y - panel.from) / (panel.to - panel.from)))
+      const stagger = i * 0.18
+      const t =
+        scrollAmount *
+        ease(clamp(reveal * (1 + 0.18 * (cards.length - 1)) - stagger))
       const x = (mouth - panel.x) * (1 - t)
       // Drop into the gap before expanding to full width.
-      const top = (opening - panel.y) * (1 - t) ** 2
+      const top = (opening - panel.y) * (1 - t * (2 - scrollAmount))
       card.classList.toggle('unpacking', t > 0 && t < 1)
       card.style.opacity = clamp(t * 5)
       card.style.pointerEvents = t < 0.9 ? 'none' : ''
       card.style.transform =
-        t === 1 ? '' : pose(x, top, (1 - t) * (i % 2 ? 10 : -10), t * t)
+        t === 1
+          ? ''
+          : pose(x, top, (1 - t) * (i % 2 ? 10 : -10), scrollAmount * t)
     })
   }
   const watch = new ResizeObserver(measure)
-  for (const el of [canvas, work, pack, bar, ...cards]) watch.observe(el)
+  for (const el of [
+    canvas,
+    work,
+    pack,
+    bar,
+    ...work.querySelectorAll('.project'),
+  ])
+    watch.observe(el)
   window.addEventListener('scroll', spill, { passive: true })
   reduced.addEventListener('change', measure)
   measure()
+  // A shared reveal value keeps the scroll pose intact while a tab packs away.
+  function animateTo(target) {
+    const started = performance.now()
+    const duration = target ? 530 : 420
+    const initialY = scrollY
+    return new Promise((resolve) => {
+      function step(now) {
+        const t = reduced.matches ? 1 : clamp((now - started) / duration)
+        reveal = target ? t : 1 - t
+        if (!target && initialY < pinAt) {
+          window.scrollTo({
+            top: initialY + (pinAt - initialY) * ease(t),
+            behavior: 'instant',
+          })
+        }
+        spill()
+        if (t === 1) resolve()
+        else requestAnimationFrame(step)
+      }
+      step(started)
+    })
+  }
+
+  async function select(index) {
+    requested = index
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === index ? 0 : -1
+      tab.setAttribute('aria-selected', i === index)
+    })
+    if (switching || index === active) return
+    switching = true
+    while (requested !== active) {
+      await animateTo(0)
+      sections[active].hidden = true
+      active = requested
+      sections[active].hidden = false
+      cards = [...sections[active].children]
+      // Reset behind the sticky tabs while every card is inside the bag.
+      window.scrollTo({ top: pinAt, behavior: 'instant' })
+      measure()
+      await animateTo(1)
+    }
+    switching = false
+  }
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => select(i)
+    tab.onkeydown = (event) => {
+      const next = {
+        ArrowRight: (i + 1) % tabs.length,
+        ArrowLeft: (i + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key]
+      if (next === undefined) return
+      event.preventDefault()
+      tabs[next].focus({ preventScroll: true })
+      select(next)
+    }
+  })
   work.addEventListener('focusin', (event) => {
     const card = event.target.closest('.project')
     if (
@@ -104,6 +195,15 @@
   })
   pack.onclick = field('browse').onclick = () => {
     work.focus({ preventScroll: true })
+    if (scrollY < distance && !switching && active !== 0) {
+      // Nothing is unpacked at camp, so start the normal Projects descent.
+      sections[active].hidden = true
+      active = 0
+      sections[active].hidden = false
+      cards = [...sections[active].children]
+      measure()
+    }
+    select(0)
     work.scrollIntoView()
   }
   field('repack').onclick = () => {

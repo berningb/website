@@ -654,16 +654,111 @@ body {
   background: #100e21;
   margin-bottom: 12px;
 }
-.unpack h2 {
-  font-size: clamp(44px, 7vw, 72px);
+.unpack [role='tablist'] {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 48px);
+}
+.unpack [role='tab'] {
+  background: transparent;
+  font: clamp(24px, 5vw, 56px)/1 Jersey;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 6px 0 10px;
+  color: var(--muted);
+  overflow: visible;
+}
+.unpack [role='tab']:hover {
+  color: var(--accent);
+}
+.unpack [role='tab'][aria-selected='true'] {
+  color: var(--text);
   text-shadow:
     0 0.04em var(--title-edge),
     0 0.075em var(--title-depth);
 }
+.unpack [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 2px 0;
+  height: 4px;
+  background: var(--accent);
+  box-shadow: 0 3px var(--shadow);
+}
 .drop {
   position: relative;
-  width: calc(var(--bar) * 0.8);
+  width: min(15vw, calc(var(--bar) * 0.8));
   aspect-ratio: 1.2;
+  flex-shrink: 0;
+}
+#work [role='tabpanel'] {
+  min-height: calc(100svh - var(--bar) - 160px);
+  overflow-anchor: none;
+}
+.demo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  padding: 0;
+  display: block;
+  border-radius: 15px;
+  background: var(--control);
+  touch-action: manipulation;
+}
+.demo canvas {
+  z-index: 0;
+}
+.demo:focus-visible,
+.demo:hover {
+  outline: 3px solid var(--accent);
+}
+.skill.project {
+  grid-template-columns: clamp(140px, 19vw, 250px) 1fr;
+}
+.skill p {
+  margin-bottom: 12px;
+  max-width: 60ch;
+}
+.skill small {
+  margin-top: 0;
+  font-size: 15px;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: radial-gradient(ellipse, #623949, #271b36);
+  min-height: 180px;
+  align-self: stretch;
+}
+.skill:nth-child(2) .badge {
+  background: radial-gradient(ellipse, #454677, #1a1a39);
+}
+.skill:nth-child(3) .badge {
+  background: radial-gradient(ellipse, #295558, #132337);
+}
+.badge img {
+  width: clamp(90px, 10vw, 130px);
+  filter: drop-shadow(0 8px 0 #100c2566);
+}
+@media (max-width: 760px) {
+  .unpack {
+    gap: 2vw;
+    --bar: 76px;
+  }
+  .unpack [role='tablist'] {
+    gap: 3vw;
+  }
+  .unpack [role='tab'] {
+    font-size: 6.7vw;
+  }
+  .badge {
+    min-height: 128px;
+  }
+  .project .demo + div {
+    padding: 0 6px;
+  }
 }
 #falling-pack {
   z-index: 4;
