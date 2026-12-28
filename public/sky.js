@@ -284,6 +284,7 @@ toggle.onclick = () => {
   snapshot.height = canvas.height
   snapshot.getContext('2d').drawImage(canvas, 0, 0)
   night = !night
+  document.body.classList.toggle('night', night)
   toggle.textContent = night ? '☀' : '☾'
   toggle.title = night ? 'Switch to sunset' : 'Switch to night'
   toggle.setAttribute('aria-label', toggle.title)
