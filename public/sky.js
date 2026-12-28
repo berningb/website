@@ -145,7 +145,11 @@ function buildScene(night, ctx) {
         if (current === 'Winter' && layer >= 2) {
           landRect(x, y, 1, layer === 3 ? 6 : 2, night ? '#7283ad' : '#bebada')
         }
-        if (layer >= 2 && random() < 0.32)
+        if (
+          layer >= 2 &&
+          random() < 0.32 &&
+          !(layer === 3 && x > campX(w) - 46 && x < campX(w) + 24)
+        )
           pine(x, y, 4 + random() * depth * 0.8, color)
       }
     })

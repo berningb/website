@@ -8,6 +8,8 @@ const secrets = {
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
   stars: ['Wish on the brightest star', 'Meteor shower'],
+  bluecat: ['Pet the blue-eyed cat', 'Blue eyes'],
+  tabby: ['Pet the brown tabby', 'Tiger stripes'],
   stag: ['Meet the winter deer', 'Forest friend'],
   rabbit: ['Greet the spring rabbit', 'Spring in your step'],
   fox: ['Greet the summer or autumn fox', 'Fox play'],
@@ -253,7 +255,7 @@ function lake(t) {
   const { width: w, height: h } = canvas
   const seasonNow = seasonName()
 
-  const x = Math.round(w * 0.34),
+  const x = campX(w),
     y = Math.round(h * 0.89)
   const right = Math.round(w * 0.86),
     bank = Math.round(h * 0.856)
@@ -272,12 +274,16 @@ function lake(t) {
   if (activity === 'fish' && age >= 7) unlock('fish')
   if (age > 10) activity = 'idle'
   field('poe').hidden = activity === 'fish' && !reduced.matches && age < 10
-  spot('poe', activity === 'fish' && reduced.matches ? x + 23 : x - 24, y - 10)
+  spot('pack', x - 54, y - 8)
+  field('pack').style.width = 1800 / w + '%'
+  field('pack').style.height = 2100 / h + '%'
+  spot('poe', activity === 'fish' && reduced.matches ? x + 23 : x - 35, y - 11)
+  field('poe').style.width = 'min(48px,' + 1900 / w + '%)'
   spot('fire', x, y - (burning ? 8 : 1.5))
   const logs = field('fire')
   logs.style.width = 'max(40px,' + 2000 / w + '%)'
   logs.style.height = burning
-    ? 'max(44px,' + 2100 / h + '%)'
+    ? 'max(40px,' + 2000 / h + '%)'
     : 'max(20px,' + 900 / h + '%)'
   const greeting = t - startled
   const hop =
@@ -539,7 +545,9 @@ function prepareCover(cover) {
   }
 }
 function drawBottle(t, w, h) {
-  const x = Math.round(w * (0.58 + 0.075 * Math.sin(t * 0.19)))
+  const left = Math.max(campX(w) + 43, w * 0.505)
+  const right = Math.max(left + 5, w * 0.655)
+  const x = Math.round(left + (right - left) * (0.5 + 0.5 * Math.sin(t * 0.19)))
   const y = Math.round(h * 0.92 + Math.sin(t * 2) * 1.5)
   spot('bottle', x, y - 4)
   ctx.fillStyle = '#ffedbf88'

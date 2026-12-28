@@ -189,7 +189,7 @@ h2 {
   align-items: center;
   gap: 4%;
   background: var(--card);
-  padding: clamp(14px, 2vw, 30px);
+  padding: clamp(19px, 2vw, 30px);
   border-radius: 26px;
 }
 .cover {
@@ -533,4 +533,62 @@ dialog h2 {
   font: 32px Jersey;
   color: var(--accent);
   margin-top: 10px;
+}
+
+#pack {
+  background: url(/pack.svg) center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 3px #ffebaecc);
+}
+#pack:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 6px #ffdb77);
+  transform: translate(-50%, -58%) rotate(-6deg);
+}
+#project-title {
+  display: flex;
+  align-items: center;
+  gap: 0.26em;
+}
+#project-title img {
+  width: 0.82em;
+  height: auto;
+}
+#project-title::after {
+  content: '';
+  flex: 1;
+  border-top: 2px dashed var(--accent);
+  opacity: 0.32;
+  margin-left: 0.15em;
+}
+.project {
+  position: relative;
+  box-shadow:
+    0 5px 0 #090919,
+    inset 0 2px #ffffff0d;
+}
+.project::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 20px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pack {
+    transition:
+      transform 0.18s,
+      filter 0.18s;
+  }
+  #work:target #project-title img {
+    animation: unpack 0.55s ease-out 0.45s;
+  }
+  @keyframes unpack {
+    40% {
+      transform: translateY(-7px) rotate(-10deg);
+    }
+    75% {
+      transform: rotate(7deg);
+    }
+  }
 }

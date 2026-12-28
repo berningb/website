@@ -38,9 +38,14 @@ function surfaceCopy(source) {
   return copy
 }
 
+// Reserve room for the backpack and seated sprite on narrow phones.
+function campX(w) {
+  return Math.max(63, Math.round(w * 0.34))
+}
+
 function drawShore(brush, season, dark) {
   const { width: w, height: h } = brush.canvas
-  const x = Math.round(w * 0.34),
+  const x = campX(w),
     y = Math.round(h * 0.89)
   const right = Math.round(w * 0.86),
     bank = Math.round(h * 0.856)
@@ -108,7 +113,7 @@ function drawShore(brush, season, dark) {
     if (
       drop ||
       Math.abs(i - x) < 9 ||
-      Math.abs(i - x + 24) < 8 ||
+      Math.abs(i - x + 35) < 10 ||
       Math.abs(i - right) < 11
     )
       continue
@@ -161,7 +166,7 @@ function drawShore(brush, season, dark) {
       }
     }
   }
-  tree(x - 49, y, w < 300 ? 37 : 48, false)
-  if (w >= 300) tree(x - 84, y, 38, true)
+  tree(x - 68, y, w < 300 ? 37 : 48, false)
+  if (w >= 300) tree(x - 104, y, 38, true)
   tree(right + Math.min(34, w - right - 1), bank, w < 300 ? 34 : 52, true)
 }

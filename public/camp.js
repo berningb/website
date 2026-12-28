@@ -87,7 +87,7 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
   const standing = Math.max(0, Math.min(1, travel / 0.4))
   const walking = progress > 0 && progress < 1
   const step = walking ? Math.sin(progress * 6 * Math.PI) : 0
-  const px = -24 + Math.round(47 * progress)
+  const px = -35 + Math.round(58 * progress)
   const py = Math.round(4 * (1 - standing) - Math.abs(step))
   const crossing = Math.max(0, 1 - Math.abs(px) / 15)
   const facing = fishing && age > 7.6 && age < 9.6 ? -1 : 1

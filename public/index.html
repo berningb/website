@@ -14,16 +14,16 @@
         // Storage can be blocked by browser privacy settings.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=journal3" />
+    <link rel="stylesheet" href="style.css?v=pack6" />
     <script src="/projects.js" defer></script>
-    <script src="camp.js?v=cats5" defer></script>
-    <script src="seasons.js" defer></script>
+    <script src="camp.js?v=pack6" defer></script>
+    <script src="seasons.js?v=pack6" defer></script>
     <script src="card-seasons.js" defer></script>
-    <script src="cats.js?v=cats5" defer></script>
-    <script src="lake.js?v=cats5" defer></script>
-    <script src="visitors.js?v=cats5" defer></script>
+    <script src="lake.js?v=pack6" defer></script>
+    <script src="cats.js?v=pack6" defer></script>
+    <script src="visitors.js?v=pack6" defer></script>
     <script src="ambience.js" defer></script>
-    <script src="sky.js?v=forest4" defer></script>
+    <script src="sky.js?v=pack6" defer></script>
     <script src="collectibles.js" defer></script>
     <script src="tracer.js" defer></script>
   </head>
@@ -99,6 +99,9 @@
           <path fill="#62324a" d="M1 2h2v12H1zM10 12h2v4l-1-1-1 1z"/>
         </svg>
       </button>
+      <a id="pack" class="spot" href="#work" aria-label="Open Poe’s backpack of projects" title="Browse projects"></a>
+      <button class="spot" id="bluecat" aria-label="Pet the blue-eyed cat" title="Pet the blue-eyed cat"></button>
+      <button class="spot" id="tabby" aria-label="Pet the brown tabby" title="Pet the brown tabby"></button>
       <button class="spot" id="poe" aria-label="Wave to Poe" title="Wave to Poe"></button>
       <button class="spot" id="fire" aria-label="Light campfire" title="Light campfire"></button>
       <button class="spot" id="wish" aria-label="Wish on the bright star" title="Make a wish"></button>
@@ -129,8 +132,8 @@
         <a class="journal-action" href="https://github.com/berningb/website/issues/new?title=Hello%20Poe" target="_blank" rel="noopener">Write a public note on GitHub ↗</a>
       </dialog>
     </header>
-    <main id="work">
-      <h2>Projects</h2>
+    <main id="work" aria-labelledby="project-title">
+      <h2 id="project-title"><img src="/pack.svg" width="50" height="55" alt="">Projects</h2>
 
       <article class="project hearth">
         <div
