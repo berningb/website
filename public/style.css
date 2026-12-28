@@ -479,13 +479,14 @@ dialog h2 {
 }
 
 #pack {
+  transform: translate(-50%, -50%) rotate(12deg);
   background: url(/pack.svg) center / contain no-repeat;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 3px #ffebaecc);
 }
 #pack:is(:hover, :focus-visible) {
   filter: drop-shadow(0 0 6px #ffdb77);
-  transform: translate(-50%, -58%) rotate(-6deg);
+  transform: translate(-50%, -58%) rotate(4deg);
 }
 #browse {
   pointer-events: auto;
@@ -702,10 +703,11 @@ dialog h2 {
   pointer-events: none;
 }
 .rucksack {
-  width: 67%;
-  max-height: 49%;
+  width: 63%;
+  height: auto;
+  max-height: 46%;
   object-fit: contain;
-  left: 2%;
+  left: -4%;
   top: 2%;
   transform: rotate(-8deg);
 }
@@ -894,7 +896,7 @@ dialog h2 {
   .rucksack {
     width: 42%;
     height: 56%;
-    left: 28%;
+    left: 1%;
     top: -3%;
   }
   .mug {
@@ -904,8 +906,8 @@ dialog h2 {
   }
   .compass {
     width: 17%;
-    left: 7%;
-    top: 1%;
+    left: 48%;
+    top: 4%;
   }
   .slots {
     position: absolute;
@@ -953,20 +955,12 @@ dialog h2 {
       filter 0.18s,
       transform 0.18s;
   }
-  #work[open] .gear {
-    animation: unpack 0.36s ease-out;
-  }
+
   #work[open] .project:not([hidden]) {
     animation: unroll 0.43s cubic-bezier(0.2, 0.6, 0.25, 1);
   }
   #work[open] .project::after {
     animation: roll 0.43s cubic-bezier(0.2, 0.6, 0.25, 1);
-  }
-  @keyframes unpack {
-    from {
-      opacity: 0;
-      transform: translateY(22px);
-    }
   }
   @keyframes unroll {
     from {
@@ -1030,4 +1024,20 @@ dialog h2 {
     max-width: 47vh;
     margin: 0 auto 16px;
   }
+}
+
+#work.packing .slots,
+#work.packing .maps {
+  pointer-events: none;
+}
+#work.packing .slots button {
+  outline: none;
+}
+#work.closing .maps {
+  opacity: 0;
+  transform: scaleY(0.08);
+  transform-origin: top;
+  transition:
+    transform 0.26s,
+    opacity 0.22s;
 }

@@ -13,15 +13,45 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
     ctx.globalAlpha = 1
   }
   ctx.restore()
+  drawSeat(ctx, x, y, lit)
   const drawFire = () =>
     highlight('fire', x, y, (brush) => drawLogs(brush, x, y, t, lit))
   const crossing =
     action === 'fish' &&
-    Math.min(age, 10 - age) > 0.6 &&
-    Math.min(age, 10 - age) < 2.2
+    Math.min(age, 10 - age) > 0.9 &&
+    Math.min(age, 10 - age) < 1.72
   if (!crossing) drawFire()
   highlight('poe', x, y, (brush) => drawPoe(brush, x, y, t, lit, action, age))
   if (crossing) drawFire()
+}
+
+function drawSeat(ctx, x, y, lit) {
+  ctx.save()
+  const { box, ink } = campBrush(ctx, x, y)
+  const rim = lit ? '#f99e48' : '#bb7751'
+  // Split bark and a sawn end facing the fire.
+  box(-52, -7, 23, 8, ink)
+  box(-51, -8, 21, 1, ink)
+  box(-51, -7, 20, 6, '#673437')
+  box(-50, -7, 19, 1, rim)
+  box(-49, -6, 13, 1, '#9d5041')
+  for (const [left, row, length] of [
+    [-50, -4, 6],
+    [-47, -3, 9],
+    [-39, -5, 6],
+    [-36, -2, 4],
+  ]) {
+    box(left, row, length, 1, '#442034')
+    box(left + 2, row, length - 2, 1, '#8a4438')
+  }
+  box(-33, -8, 5, 9, ink)
+  box(-34, -6, 7, 5, ink)
+  box(-32, -7, 4, 7, rim)
+  box(-33, -6, 5, 5, rim)
+  box(-32, -5, 3, 4, '#a3543d')
+  box(-31, -4, 2, 2, lit ? '#ffe28a' : '#efb372')
+  box(-28, -5, 1, 3, lit ? '#ffdb7d' : '#dc9763')
+  ctx.restore()
 }
 
 function campBrush(ctx, x, y) {
@@ -87,8 +117,8 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
   const standing = Math.max(0, Math.min(1, travel / 0.4))
   const walking = progress > 0 && progress < 1
   const step = walking ? Math.sin(progress * 6 * Math.PI) : 0
-  const px = -35 + Math.round(58 * progress)
-  const py = Math.round(4 * (1 - standing) - Math.abs(step))
+  const px = -35 + Math.round(76 * progress)
+  const py = Math.round(1 - standing - Math.abs(step))
   const crossing = Math.max(0, 1 - Math.abs(px) / 15)
   const facing = fishing && age > 7.6 && age < 9.6 ? -1 : 1
   ctx.save()
@@ -205,11 +235,16 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
     arm(9 + Math.sin(13 * age) * 2, -8 - 10 * Math.min(1, wave * 2))
   } else if (fishing && progress === 1) {
     const cast = Math.min(1, (age - 2.4) / 0.7, (7.6 - age) / 0.7)
-    const tip = Math.round(11 + 9 * cast)
+    // Keep the line inside the channel on narrow phones.
+    const reach = Math.min(
+      27,
+      Math.max(11, Math.round(canvas.width * 0.86) - x - 61),
+    )
+    const tip = Math.round(11 + Math.min(9, reach - 11) * cast)
     const level = Math.round(-30 + 8 * cast + Math.sin(age * 4))
     arm(8, -12)
     line(7, -10, tip, level, '#ffc688')
-    const hook = Math.round(tip + cast * 7)
+    const hook = Math.round(tip + cast * Math.max(0, reach - 20))
     const surface = Math.round(level + cast * (Math.sin(t * 5) - 10 - level))
     line(tip, level, hook, surface, '#fff6ceaa')
     box(hook - 1, surface - 1, 3, 2, '#ff7741')
@@ -222,6 +257,53 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
       box(hook + 3, surface, 2, 5, '#36a9bb')
       box(hook - 1, surface + 2, 1, 1, ink)
     }
+  } else if (standing === 0 && lit) {
+    // The stick pivots in Poe's hand. Keep its tip just above the tallest flame.
+    const turn = t * 2.5
+    const tipY = -21 + Math.round(2 * Math.sin(turn * 0.5))
+    const handY = -11 + Math.round(Math.sin(turn * 0.5))
+    arm(10, handY)
+    line(8, handY + 1, 39, tipY - 1, '#502735')
+    line(9, handY, 38, tipY - 2, '#ffd18b')
+    box(10, handY, 2, 2, '#ffa865')
+    box(32, tipY - 3, 6, 6, '#803d2b')
+    box(31, tipY - 2, 8, 4, '#803d2b')
+    box(32, tipY - 2, 6, 4, '#fff9dd')
+    box(33, tipY - 3, 4, 1, '#fffeee')
+    box(33, tipY + 2, 4, 1, '#ffb450')
+    const toasted = Math.round(Math.sin(turn) + 0.5)
+    box(33, tipY + toasted, 2, 1, '#e18d46')
+    box(36, tipY + toasted - 1, 1, 1, '#f1bc70')
+  } else if (standing === 0) {
+    // The turned page rises from the right-hand cover and folds over the spine.
+    const spine = 11
+    const turn = Math.max(0, Math.min(1, ((t % 7) - 5.9) / 0.85))
+    arm(7, -9)
+    for (const side of [-1, 1]) {
+      for (let j = 0; j <= 6; j++) {
+        const pageX = spine + j * side
+        const top = -12 - Math.round(j / 3)
+        box(pageX, top - 1, 1, 8, ink)
+        box(pageX, top, 1, 6, side < 0 ? '#ffe9bd' : '#fff7dd')
+        box(pageX, top + 5, 1, 1, '#ac4244')
+        if (j > 1 && j < 6) box(pageX, top + 2, 1, 1, '#bf9077')
+      }
+    }
+    box(spine, -12, 1, 6, '#bd805b')
+    if (turn > 0 && turn < 1) {
+      const angle = Math.PI * turn
+      for (let i = 1; i <= 6; i++) {
+        box(
+          spine + i * Math.cos(angle),
+          -12 - i * (0.33 + Math.sin(angle)),
+          1,
+          5,
+          '#fffcdf',
+        )
+      }
+    }
+    box(6, -10, 2, 2, palette.s)
+    box(16, -11, 2, 2, palette.r)
   } else {
     arm(5 - 3 * step, -7 - 3 * (1 - standing))
   }

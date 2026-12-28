@@ -148,7 +148,7 @@ function buildScene(night, ctx) {
         if (
           layer >= 2 &&
           random() < 0.32 &&
-          !(layer === 3 && x > campX(w) - 46 && x < campX(w) + 24)
+          !(layer === 3 && x > campX(w) - 46 && x < campX(w) + 42)
         )
           pine(x, y, 4 + random() * depth * 0.8, color)
       }

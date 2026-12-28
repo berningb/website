@@ -154,7 +154,7 @@ field('deer').onclick = () => {
   render(performance.now())
 }
 const spriteLayer = document.createElement('canvas')
-spriteLayer.width = 144
+spriteLayer.width = 176
 spriteLayer.height = 120
 const sprite = spriteLayer.getContext('2d')
 function isHighlighted(id) {
@@ -163,19 +163,19 @@ function isHighlighted(id) {
 }
 function highlight(id, x, y, draw) {
   const hot = isHighlighted(id)
-  sprite.clearRect(0, 0, 144, 120)
+  sprite.clearRect(0, 0, 176, 120)
   sprite.save()
-  sprite.translate(72 - x, 64 - y)
+  sprite.translate(88 - x, 64 - y)
   draw(sprite)
   sprite.restore()
   ctx.save()
   ctx.shadowColor = hot ? '#ffdc72' : '#ffe8aa8a'
   ctx.shadowBlur = hot ? 8 : 4
-  ctx.drawImage(spriteLayer, x - 72, y - 64)
-  if (hot) ctx.drawImage(spriteLayer, x - 72, y - 64)
+  ctx.drawImage(spriteLayer, x - 88, y - 64)
+  if (hot) ctx.drawImage(spriteLayer, x - 88, y - 64)
   ctx.shadowBlur = 2
   ctx.shadowColor = hot ? '#fffbe6' : '#fffbe680'
-  ctx.drawImage(spriteLayer, x - 72, y - 64)
+  ctx.drawImage(spriteLayer, x - 88, y - 64)
   ctx.restore()
 }
 function spot(id, x, y) {
@@ -288,20 +288,22 @@ function lake(t) {
   ctx.translate(0, peek ? -3 : 0)
   ctx.shadowColor = '#ffcf77'
   ctx.shadowBlur = peek ? 4 : 1
-  box(-4, -8, 8, 10, '#a43637')
+  // Linen journal with binding rings, lined label, elastic and ribbon.
+  box(-5, -10, 10, 12, '#23465a')
   ctx.shadowBlur = 0
-  box(-4, -8, 1, 10, '#67233a')
-  box(-3, -8, 1, 9, '#e9844b')
-  box(-3, -8, 7, 1, '#f4a35d')
-  box(0, -6, 1, 3, '#ffe097')
-  box(-1, -5, 3, 1, '#ffe097')
-  box(-3, -1, 7, 2, '#ffdfa3')
-  box(2, 0, 1, 3, '#d73f40')
+  box(-4, -10, 9, 10, '#36898a')
+  box(-3, -9, 7, 8, '#52b4ac')
+  for (const row of [-9, -6, -3]) box(-6, row, 3, 1, '#ffd787')
+  box(-2, -8, 5, 4, '#ffebbe')
+  box(-1, -7, 3, 1, '#905544')
+  box(3, -10, 1, 10, '#803b48')
+  box(-4, 0, 9, 1, '#ffdfa3')
+  box(1, 0, 1, 3, '#ec6146')
   ctx.restore()
-  spot('pack', x - 54, y - 8)
+  spot('pack', x - 54, y - 7)
   field('pack').style.width = 1800 / w + '%'
   field('pack').style.height = 2100 / h + '%'
-  spot('poe', activity === 'fish' && reduced.matches ? x + 23 : x - 35, y - 11)
+  spot('poe', activity === 'fish' && reduced.matches ? x + 41 : x - 35, y - 11)
   field('poe').style.width = 'min(48px,' + 1900 / w + '%)'
   spot('fire', x, y - (burning ? 8 : 1.5))
   const logs = field('fire')
@@ -567,11 +569,11 @@ function prepareCover(cover) {
   }
 }
 function drawBottle(t, w, h) {
-  const left = Math.max(campX(w) + 43, w * 0.505)
-  const right = Math.max(left + 5, w * 0.655)
+  const left = w < 190 ? w * 0.5 : Math.max(campX(w) + 51, w * 0.505)
+  const right = Math.max(left + 5, w * (w < 190 ? 0.6 : 0.655))
   const x = Math.round(left + (right - left) * (0.5 + 0.5 * Math.sin(t * 0.19)))
   // Match the lake's wave speed. The glass dips into the surface as it rolls.
-  const surface = Math.round(h * 0.85)
+  const surface = Math.round(h * (w < 255 ? 0.81 : 0.85))
   const swell = Math.sin(
     t * 1.6 + (surface - Math.floor(h * 0.74)) * 0.8 + x * 0.04,
   )

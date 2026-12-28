@@ -44,7 +44,7 @@ function campX(w) {
 }
 
 function diaryTreeX(w) {
-  return Math.max(13, campX(w) - 78)
+  return Math.max(13, Math.round(w * 0.045))
 }
 function drawShore(brush, season, dark) {
   const { width: w, height: h } = brush.canvas
@@ -83,9 +83,9 @@ function drawShore(brush, season, dark) {
   }[season]
   const ink = '#100e21'
   for (let i = 0; i < w; i++) {
-    const left = i < x + 45
+    const left = i < x + 62
     if (!left && i < right - 32) continue
-    const drop = left ? Math.max(0, i - x - 24) : Math.max(0, right - i - 8)
+    const drop = left ? Math.max(0, i - x - 42) : Math.max(0, right - i - 8)
     const edge =
       (left ? y : bank) +
       Math.round(drop * 0.63 + drop * drop * 0.06 + Math.sin(i * 0.23) * 0.65)
@@ -115,7 +115,7 @@ function drawShore(brush, season, dark) {
     }
     if (
       drop ||
-      Math.abs(i - x) < 9 ||
+      (i > x - 10 && i < x + 42) ||
       Math.abs(i - x + 35) < 10 ||
       Math.abs(i - right) < 11
     )
@@ -200,6 +200,6 @@ function drawShore(brush, season, dark) {
     box(tx - r, y - 28 + row, 2 * r, 1, row > 5 ? edge : grain)
     if (r > 1 && row < 7) box(tx - r + 1, y - 28 + row, 2 * r - 2, 1, '#110e1e')
   }
-  if (w >= 300) tree(x - 104, y, 38, true)
+  if (x - tx > 110) tree(Math.round((tx + x - 54) / 2), y, 38, true)
   tree(Math.min(right + 34, w - 12), bank, w < 300 ? 34 : 52, true)
 }

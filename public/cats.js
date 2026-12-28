@@ -13,15 +13,15 @@ function drawCats(x, y, t) {
   campPets.forEach(({ id, button, greeted }, index) => {
     const age = t - greeted
     const happy = age < 2.3 && !reduced.matches
-    const footX = x + (index ? -16 : 16)
-    const footY = y + (index ? 4 : 6)
+    const footX = x + (index ? 16 : 31)
+    const footY = y + (index ? 2 : 4)
     // Keep the inner edges of both targets clear of the logs.
-    button.style.width = 1500 / canvas.width + '%'
+    button.style.width = (index ? 1300 : 1500) / canvas.width + '%'
     button.style.height = 1800 / canvas.height + '%'
-    spot(id, x + (index ? -17.5 : 17.5), footY - (index ? 7 : 5))
+    spot(id, x + (index ? 16.5 : 31), footY - (index ? 7 : 5))
     highlight(id, footX, footY, (brush) => {
       brush.translate(footX, footY)
-      brush.scale(index ? 1 : -1, 1)
+      brush.scale(-1, 1)
       paintCat(brush, index, t + index * 1.6, age, happy)
     })
   })
