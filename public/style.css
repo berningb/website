@@ -207,10 +207,7 @@ img {
   background: url(/vortex-strip.png) top center / 100% 3200% no-repeat;
   image-rendering: pixelated;
 }
-.pixel .cover {
-  background: url(/pixel.png) center / cover no-repeat;
-  --cycle: 0s;
-}
+.pixel .cover,
 .isles .cover,
 .fish .cover {
   background: #174557;
@@ -841,15 +838,29 @@ body {
   scroll-margin-top: calc(var(--bar) + 12px);
   transition-property: color, background-color, box-shadow;
 }
-.project.unpacking {
-  position: relative;
-  z-index: 5;
-  outline: 3px solid var(--accent);
-  box-shadow: 0 12px 40px #080719b3;
-  transition: none;
+@media (min-width: 761px) {
+  #projects:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 2.5vw, 36px);
+  }
+  #projects .project {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  #projects .cover { flex: none; }
+  #projects .cover + div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  #projects h3 { font-size: clamp(42px, 4vw, 58px); }
+  #projects .actions { margin-top: auto; }
 }
-.project + .project {
-  margin-top: clamp(24px, 3vw, 48px);
+@media (max-width: 760px) {
+  .project + .project { margin-top: 24px; }
 }
 .cover {
   border-radius: 15px;

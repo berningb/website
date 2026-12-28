@@ -1,0 +1,1 @@
+For website changes, run focused checks, commit the relevant files, push to main, and verify the production site on Cloudflare. If the push does not publish the changes, deploy with Wrangler and verify again. Leave unrelated work uncommitted.

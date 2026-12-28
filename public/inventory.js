@@ -33,7 +33,6 @@
         width: rect.width,
       }
     }
-    for (const el of cards) el.style.transform = ''
     pinAt = work.getBoundingClientRect().top + scrollY
     start = center(pack)
     start.y += scrollY
@@ -41,38 +40,29 @@
     end.y = bar.offsetHeight / 2
     distance = Math.min(330, innerHeight * 0.45)
     // Use each card's normal position, including wrapped text on phones.
-    // Separate scroll ranges keep unpacking and repacking strictly sequential.
-    let previous = distance * 0.46
+    // Cards in the same row fade in together.
+    const first = distance * 0.46
     const duration = Math.min(160, innerHeight * 0.22, work.offsetTop * 0.22)
     panels = cards.map((el) => {
       const point = center(el)
-      point.height = el.offsetHeight
       if (el === overview) {
         // Only fill as the language rows enter the viewport on the way down.
         point.barEntry = center(languages).y + scrollY - innerHeight
       }
       point.y += scrollY - pinAt
       const entry = point.y - el.offsetHeight / 2 + pinAt - innerHeight
-      const from = Math.max(previous, entry - 100)
-      const to = from + duration
-      previous = to
-      return { ...point, from, to }
+      const from = Math.max(first, entry - 100)
+      return { ...point, from, to: from + duration }
     })
-    // Short sections can run out of scroll before their last card lands.
-    const available = work.offsetTop + work.offsetHeight - innerHeight - 2
-    if (previous > available) {
-      const first = distance * 0.46
-      const ratio = (available - first) / (previous - first)
+    const available = work.offsetTop + work.offsetHeight - innerHeight - 54
+    const last = panels.at(-1).to
+    if (last > available) {
+      const ratio = Math.max(1, available - first) / (last - first)
       for (const p of panels) {
         p.from = first + (p.from - first) * ratio
         p.to = first + (p.to - first) * ratio
       }
     }
-    // Leave a short run of scroll after the final landing for the flap.
-    panels.at(-1).to -= Math.min(
-      52,
-      (panels.at(-1).to - panels.at(-1).from) * 0.24,
-    )
     settled = false
     spill()
   }
@@ -111,9 +101,6 @@
     paintPack(ink, burning, open, 1 - travel)
     sprite.style.transform = pose(dx, dy, 0, size)
 
-    const mouth = end.x + dx
-    const opening =
-      end.y + dy - end.width * 0.22 * size + Math.max(0, y - pinAt)
     cards.forEach((card, i) => {
       const panel = panels[i]
       const scrollAmount = amountAt(panel, y)
@@ -123,50 +110,8 @@
         languages.style.setProperty('--exposure', exposure)
         languages.classList.toggle('filled', !packing && t > 0.85)
       }
-      // Pull the miniature straight out through the top seam. Limit its
-      // apex when the tab bar is pinned against the top of the viewport.
-      const lift = clamp(t / 0.13)
-      const arc = clamp((t - 0.13) / 0.31)
-      // Later cards follow the outside edge so they never cover a project
-      // someone is reading while they scroll.
-      const gutter = panel.x - panel.width / 2
-      const alongEdge = i > 0
-      const glide = alongEdge ? ease(clamp((t - 0.44) / 0.22)) : 0
-      const unfold = alongEdge
-        ? clamp((t - 0.66) / 0.34)
-        : clamp((t - 0.44) / 0.56)
-      const miniature = Math.min(
-        (end.width * 0.48) / panel.width,
-        24 / panel.height,
-        alongEdge ? (gutter * 0.8) / panel.width : Infinity,
-      )
-      const h = miniature * panel.height
-      const room = opening + pinAt - y - h / 2 - 4
-      const rise = Math.min(end.width * 0.92, Math.max(h / 2, room))
-      const lip = end.y * 2 + Math.max(0, y - pinAt) + h / 2 + 5
-      const launch = opening - h * 0.55 * lift
-      const apex = opening - rise
-      const peak = 0.34
-      const arcY =
-        arc < peak
-          ? apex + (launch - apex) * (1 - arc / peak) ** 2
-          : apex + (lip - apex) * ((arc - peak) / (1 - peak)) ** 2
-      const targetX = alongEdge ? gutter / 2 : mouth + end.width * 0.81
-      const arcX = mouth + (targetX - mouth) * ease(arc)
-      const x = (arcX - panel.x) * (1 - unfold)
-      const slotTop = panel.y - panel.height / 2 + h / 2
-      const top = (arcY + (slotTop - arcY) * glide - panel.y) * (1 - unfold)
-      const width = miniature * lift + (1 - miniature) * unfold
-      const tilt =
-        (1 - unfold) *
-        (Math.sin(arc * Math.PI) * (alongEdge ? -16 : 16) - 4 * arc)
-      card.classList.toggle('unpacking', t > 0 && t < 1)
-      card.style.opacity = clamp(t * 42)
+      card.style.opacity = t
       card.style.pointerEvents = t < 0.9 ? 'none' : ''
-      card.style.transform = t === 1 ? '' : pose(x, top, tilt, width)
-      if (t > 0 && t < 0.13)
-        card.style.clipPath = 'inset(0 0 ' + (1 - lift) * 50 + '% 0)'
-      else card.style.clipPath = ''
     })
   }
   const watch = new ResizeObserver(measure)
