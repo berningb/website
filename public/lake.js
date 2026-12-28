@@ -300,7 +300,7 @@ function lake(t) {
   box(-4, 0, 9, 1, '#ffdfa3')
   box(1, 0, 1, 3, '#ec6146')
   ctx.restore()
-  spot('pack', x - 54, y - 7)
+  spot('pack', x - 53, y - 8)
   field('pack').style.width = 1800 / w + '%'
   field('pack').style.height = 2100 / h + '%'
   spot('poe', activity === 'fish' && reduced.matches ? x + 41 : x - 35, y - 11)

@@ -14,6 +14,28 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
   }
   ctx.restore()
   drawSeat(ctx, x, y, lit)
+  highlight('pack', x - 53, y - 8, (brush) => {
+    brush.translate(x - 63, y - 17)
+    const colors = {
+      '#': '#171222',
+      s: '#482333',
+      b: '#74323a',
+      r: '#b04a39',
+      o: lit ? '#ff9750' : '#eb7949',
+      h: '#ffc174',
+      g: '#ffdc80',
+      t: '#2c616b',
+      m: '#479c94',
+      l: lit ? '#bdfbc5' : '#89dace',
+    }
+    packRows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (!colors[row[i]]) continue
+        brush.fillStyle = colors[row[i]]
+        brush.fillRect(i + Math.round((9 - j) / 5), j, 1, 1)
+      }
+    })
+  })
   const drawFire = () =>
     highlight('fire', x, y, (brush) => drawLogs(brush, x, y, t, lit))
   const crossing =
@@ -24,6 +46,28 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
   highlight('poe', x, y, (brush) => drawPoe(brush, x, y, t, lit, action, age))
   if (crossing) drawFire()
 }
+
+// The bedroll and top flap tip toward the log while the base stays planted.
+const packRows = [
+  '..........####......',
+  '......####shhs####..',
+  '.....#lmmsllllsllm#.',
+  '....#lmtmsmmmmsmtmt#',
+  '....#mttmsmmmmsmttm#',
+  '....#ttttsbbbbsttt#.',
+  '....s####s####s###..',
+  '...#booooooohhrbs#..',
+  '...#rossrrrossrb#s#.',
+  '..#brsgsrrrsgsbs#s#.',
+  '..#sbsosbbbsosb#ss#.',
+  '.#os##########b#s#..',
+  '.#rsboooooohr#s##...',
+  '.#bsrsssssgss#s#....',
+  '.#bsrrrrrrgrb#s#....',
+  '.#ssrrrroorrb#s#....',
+  '.#sb#bbbbbbb#s#.....',
+  '..############......',
+]
 
 function drawSeat(ctx, x, y, lit) {
   ctx.save()
@@ -184,8 +228,9 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
     ],
     -18,
   )
+  const reading = standing === 0 && !lit && !(action === 'wave' && age < 2)
   const bob = Math.sin(t * 2.6) > 0.74 ? -1 : 0
-  ctx.translate(0, bob)
+  ctx.translate(reading ? 1 : 0, bob + Number(reading))
   sprite(
     [
       '.....###.#....',
@@ -205,6 +250,14 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
   )
   if (t % 4.3 > 4.14) {
     for (const eye of [-1, 2]) box(eye, -19, 1, 1, palette.s)
+  }
+  if (reading) {
+    // Drop the gaze toward the pages, keeping the shoulders still.
+    for (const eye of [-1, 2]) {
+      box(eye, -20, 1, 1, palette.s)
+      if (t % 4.3 <= 4.14) box(eye, -18, 1, 1, ink)
+    }
+    ctx.translate(-1, -1 - bob)
   }
   if (lit) {
     const near = px * facing < 0
@@ -275,35 +328,44 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
     box(33, tipY + toasted, 2, 1, '#e18d46')
     box(36, tipY + toasted - 1, 1, 1, '#f1bc70')
   } else if (standing === 0) {
-    // The turned page rises from the right-hand cover and folds over the spine.
-    const spine = 11
+    // Three-quarter view. The near cover hides most of the page block.
+    arm(8, -10)
     const turn = Math.max(0, Math.min(1, ((t % 7) - 5.9) / 0.85))
-    arm(7, -9)
-    for (const side of [-1, 1]) {
-      for (let j = 0; j <= 6; j++) {
-        const pageX = spine + j * side
-        const top = -12 - Math.round(j / 3)
-        box(pageX, top - 1, 1, 8, ink)
-        box(pageX, top, 1, 6, side < 0 ? '#ffe9bd' : '#fff7dd')
-        box(pageX, top + 5, 1, 1, '#ac4244')
-        if (j > 1 && j < 6) box(pageX, top + 2, 1, 1, '#bf9077')
+    const fold = Math.sin(Math.PI * turn)
+    const page = Math.cos(Math.PI * turn)
+    for (let j = 0; j < 6; j++) {
+      const height = Math.round(j * 0.55)
+      const far = 12 + Math.round(j * 0.65)
+      box(far, -14 - height, 2, 7, ink)
+      box(far, -13 - height, 1, 5, '#dec49e')
+      box(far, -13 - height, 1, 1, '#ffefc1')
+      box(far, -9 - height, 1, 1, '#427b82')
+      if (fold > 0.01) {
+        const px = 12 + j * (page > 0 ? 0.65 : 1) * page
+        const py = -13 - height - j * fold * 0.48
+        box(px, py, 1, 4, '#e8c79b')
+        box(px, py, 1, 2, '#fff3cf')
       }
     }
-    box(spine, -12, 1, 6, '#bd805b')
-    if (turn > 0 && turn < 1) {
-      const angle = Math.PI * turn
-      for (let i = 1; i <= 6; i++) {
-        box(
-          spine + i * Math.cos(angle),
-          -12 - i * (0.33 + Math.sin(angle)),
-          1,
-          5,
-          '#fffcdf',
-        )
-      }
+    box(16, -17, 1, 6, '#265061')
+    for (let j = 0; j <= 6; j++) {
+      const top = -16 + Math.round(j * 0.43)
+      const shift = Math.floor(j / 3)
+      box(5 + j, top - 1, 1, 8, ink)
+      box(5 + j, top, 1, 2, '#fff2c8')
+      box(5 + j, top + 2, 1, 5, '#275260')
+      box(5 + j, top + 2, 1, 1, '#549698')
+      box(5 + j, -9 + shift, 1, 1, ink)
     }
+    box(11, -12, 2, 6, ink)
+    box(12, -12, 1, 5, '#438689')
+    box(12, -11, 1, 1, '#ffc273')
+    box(12, -8, 1, 1, '#ffc273')
+    box(8, -11, 2, 1, '#ffd48a')
     box(6, -10, 2, 2, palette.s)
-    box(16, -11, 2, 2, palette.r)
+    box(14, -11, 2, 2, palette.r)
+    box(14, -11, 1, 1, palette.s)
+    box(10, -7, 1, 3, '#be5046')
   } else {
     arm(5 - 3 * step, -7 - 3 * (1 - standing))
   }

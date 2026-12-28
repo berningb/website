@@ -478,16 +478,6 @@ dialog h2 {
   margin-top: 10px;
 }
 
-#pack {
-  transform: translate(-50%, -50%) rotate(12deg);
-  background: url(/pack.svg) center / contain no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 3px #ffebaecc);
-}
-#pack:is(:hover, :focus-visible) {
-  filter: drop-shadow(0 0 6px #ffdb77);
-  transform: translate(-50%, -58%) rotate(4deg);
-}
 #browse {
   pointer-events: auto;
   margin-top: 22px;
