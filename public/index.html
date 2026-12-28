@@ -25,6 +25,7 @@
     <script src="ambience.js" defer></script>
     <script src="sky.js?v=hollow3" defer></script>
     <script src="collectibles.js" defer></script>
+    <script src="blanket.js" defer></script>
     <script src="inventory.js?v=hollow3" defer></script>
     <script src="tracer.js" defer></script>
   </head>
@@ -147,8 +148,9 @@
       </dialog>
     </header>
     <dialog id="work" aria-labelledby="project-title">
+      <canvas id="blanket" aria-hidden="true"></canvas>
+      <div class="spread">
       <div class="inventory-bar">
-        <img class="open-pack" src="/pack-open.svg" alt="">
         <h2 id="project-title">Poe’s backpack</h2>
         <button id="close-pack" aria-label="Close backpack">
           <svg viewBox="0 0 11 11" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges">
@@ -157,11 +159,17 @@
         </button>
       </div>
       <output id="loot" aria-live="polite"></output>
+      <div class="gear">
+      <img class="rucksack" src="/rucksack.svg" alt="">
+      <img class="mug" src="/mug.svg" alt="">
+      <img class="compass" src="/compass.svg" alt="">
       <div class="slots" role="tablist" aria-label="Projects">
-        <button role="tab" id="slot-hearth" aria-controls="item-hearth" aria-selected="true" tabindex="0"><img src="/item-hearth.svg" alt="">Hearth</button>
-        <button role="tab" id="slot-vortex" aria-controls="item-vortex" aria-selected="false" tabindex="-1"><img src="/item-vortex.svg" alt="">Vortex Wars</button>
-        <button role="tab" id="slot-bender" aria-controls="item-bender" aria-selected="false" tabindex="-1"><img src="/item-bender.svg" alt="">Bender Arena</button>
+        <button role="tab" id="slot-hearth" aria-controls="item-hearth" aria-selected="true" tabindex="0"><img src="/item-hearth.svg" alt=""><span>Hearth</span></button>
+        <button role="tab" id="slot-vortex" aria-controls="item-vortex" aria-selected="false" tabindex="-1"><img src="/item-vortex.svg" alt=""><span>Vortex Wars</span></button>
+        <button role="tab" id="slot-bender" aria-controls="item-bender" aria-selected="false" tabindex="-1"><img src="/item-bender.svg" alt=""><span>Bender Arena</span></button>
       </div>
+      </div>
+      <div class="maps">
       <article class="project hearth" id="item-hearth" role="tabpanel" aria-labelledby="slot-hearth">
         <div
           class="cover"
@@ -291,6 +299,8 @@
           <small>Unzip and open index.html in your browser.</small>
         </div>
       </article>
+      </div>
+      </div>
     </dialog>
   </body>
 </html>

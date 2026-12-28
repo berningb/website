@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" shape-rendering="crispEdges">
+  <!-- Raised loop and aged brass compass rim -->
+  <path fill="#17202a" d="M14 1h12v2h3v2h2v3h2v3h3v12h-3v4h-2v3h-3v2h-3v2h-6v-2h-5v-2h-4v-3H8v-4H5v-7h3v-5h2V8h2V5h3V3h3V1z"/>
+  <path fill="#a45c37" d="M15 3h10v2h4v3h3v5h2v8h-2v5h-3v4h-5v2h-8v-2h-5v-4H9v-5H7v-8h2v-5h3V5h3z"/>
+  <path fill="#f3c56d" d="M16 4h8v2h4v3h2v4h2v8h-2v5h-4v3h-8v-2h-5v-3h-2v-5H9v-7h2v-4h3V6h2z"/>
+  <path fill="#ffe5a0" d="M17 5h7v1h-7zM13 8h2v2h-2zm15 2h2v3h-2zM11 14h1v4h-1z"/>
+  <path fill="#b47139" d="M29 14h2v7h-2v4h-3v2h-6v-2h-5v-3h-2v-6h2v-4h3v-2h6v2h4z"/>
+  <path fill="#2d252d" d="M20 11h1v8h7v2h-7v7h-2v-7h-7v-2h7v-8z"/>
+  <path fill="#fff0bc" d="M18 12h2v6h-2zM14 19h4v2h-4zm7 3h2v5h-2z"/>
+  <!-- Needle, ruby north point and polished steel south point -->
+  <path fill="#cf4838" d="M20 12h1v7h-1v2h-2v-2h1v-7z"/>
+  <path fill="#ee7b4d" d="M20 13v5h-1v-4z"/>
+  <path fill="#e8d5ac" d="M19 21h2v6h-1v-3h-1z"/>
+  <path fill="#fff0c5" d="M20 22v3h1z"/>
+  <path fill="#17202a" d="M18 18h4v4h-4z"/>
+  <path fill="#ffd66e" d="M19 19h2v2h-2z"/>
+  <!-- Degree ticks and the tiny screws -->
+  <path fill="#442d32" d="M19 8h2v2h-2zM28 18h2v2h-2zM19 28h2v2h-2zM10 18h2v2h-2z"/>
+  <path fill="#fff0bc" d="M19 7h2v1h-2zM30 19h1v2h-1zM19 30h2v1h-2zM9 19h1v2h-1z"/>
+  <path fill="#f9d486" d="M12 10h2v2h-2zm16 0h2v2h-2zM28 27h2v2h-2zm-16 0h2v2h-2z"/>
+  <!-- Loop attachment and maker's pin -->
+  <path fill="#29232c" d="M17 0h7v2h3v2h-2v2h-2V4h-7v2h-2V4h-2V2h3z"/>
+  <path fill="#e4b865" d="M17 1h6v1h3v1h-2v1h-8V3h-2V2h3z"/>
+  <path fill="#f9dd94" d="M17 2h7v1h-7z"/>
+  <path fill="#f5dc98" d="M29 29h2v2h-2z"/>
+  <path fill="#7d4535" d="M30 29h1v1h-1z"/>
+</svg>
