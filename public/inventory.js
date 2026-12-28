@@ -5,6 +5,9 @@
   const ink = sprite.getContext('2d')
   ink.translate(8, 8)
   const bar = work.querySelector('.unpack')
+  const languages = work.querySelector('.languages')
+  const overview = languages.closest('article')
+  let packing = false
   const tabs = [...bar.querySelectorAll('[role=tab]')]
   const sections = tabs.map((tab) => field(tab.getAttribute('aria-controls')))
   let active = 0,
@@ -44,6 +47,10 @@
     panels = cards.map((el) => {
       const point = center(el)
       point.height = el.offsetHeight
+      if (el === overview) {
+        // Only fill as the language rows enter the viewport on the way down.
+        point.barEntry = center(languages).y + scrollY - innerHeight
+      }
       point.y += scrollY - pinAt
       const entry = point.y - el.offsetHeight / 2 + pinAt - innerHeight
       const from = Math.max(previous, entry - 100)
@@ -52,10 +59,7 @@
       return { ...point, from, to }
     })
     // Short sections can run out of scroll before their last card lands.
-    const available = Math.min(
-      work.offsetTop + work.offsetHeight - innerHeight - 2,
-      active === 1 ? pinAt : Infinity,
-    )
+    const available = work.offsetTop + work.offsetHeight - innerHeight - 2
     if (previous > available) {
       const first = distance * 0.46
       const ratio = (available - first) / (previous - first)
@@ -114,6 +118,11 @@
       const panel = panels[i]
       const scrollAmount = amountAt(panel, y)
       const t = scrollAmount * (reveal[i] ?? 1)
+      if (card === overview) {
+        const exposure = reduced.matches ? 1 : clamp((y - panel.barEntry + 80) / 150)
+        languages.style.setProperty('--exposure', exposure)
+        languages.classList.toggle('filled', !packing && t > 0.85)
+      }
       // Pull the miniature straight out through the top seam. Limit its
       // apex when the tab bar is pinned against the top of the viewport.
       const lift = clamp(t / 0.13)
@@ -175,6 +184,7 @@
   // Everything shares one route. Clear the nearest slot first, then fill
   // the farthest slot first so a moving panel never crosses a parked one.
   function animateTo(unpack) {
+    packing = !unpack
     let last = performance.now()
     let elapsed = 0
     const initialY = scrollY
@@ -189,7 +199,9 @@
         )
       })
     if (unpack) visible.reverse()
-    const flapTime = 85 * (1 - initialLid)
+    // Drain while the flap lifts, before the overview leaves its slot.
+    const drain = packing && cards[0] === overview && visible.includes(0) ? 115 : 0
+    const flapTime = Math.max(drain, 85 * (1 - initialLid))
     const cardTime = unpack ? 155 : 130
     const gap = 22
     const interval = cardTime + gap

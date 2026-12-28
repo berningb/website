@@ -14,7 +14,7 @@
         // Storage can be blocked by browser privacy settings.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=skills2" />
+    <link rel="stylesheet" href="style.css?v=skills3" />
     <script src="/projects.js?v=isles1" defer></script>
     <script src="camp.js?v=pond4" defer></script>
     <script src="seasons.js?v=spill1" defer></script>
@@ -27,7 +27,7 @@
     <script src="ambience.js" defer></script>
     <script src="sky.js?v=spill1" defer></script>
     <script src="collectibles.js?v=isles1" defer></script>
-    <script src="inventory.js?v=skills2" defer></script>
+    <script src="inventory.js?v=skills3" defer></script>
     <script src="tracer.js" defer></script>
   </head>
   <body>
@@ -370,7 +370,7 @@
         <article class="project skill">
           <h3>Software development</h3>
           <div>
-            <p>I’ve been a software developer for 10 years. I build web applications, games and tools. I particularly enjoy figuring out how to make complex features easy to use.</p>
+            <p>I’ve spent 10 years building software, from rich text editors to real-time strategy games. I like turning complex decisions into simple controls. In Misty Isles, a single drag sends a clan across the map. The route planner weighs travel time on land and water, including the time it takes to board a ship.</p>
             <h4 id="usage">Public GitHub repositories by language</h4>
             <ul class="languages" aria-labelledby="usage">
               <li>JavaScript<span aria-hidden="true" style="--repos:32"></span><b>32</b></li>
@@ -383,8 +383,20 @@
           </div>
         </article>
         <article class="project skill">
+          <h3>Interaction design</h3>
+          <p>I like giving people more than one way to work. In Qwik Ink, writers can format text visually, switch to Markdown or edit the HTML directly. I built the conversion between formats so they can change how they edit without starting over.</p>
+        </article>
+        <article class="project skill">
+          <h3>Game systems</h3>
+          <p>In Fish Wars, every fish you send to attack is one you can’t spend on an upgrade. I use automated matches between computer opponents to tune that balance and check how often a harder opponent actually wins.</p>
+        </article>
+        <article class="project skill">
+          <h3>Performance</h3>
+          <p>When Fish Wars was slow to start, I timed the download, the menu and the first playable screen separately. The game was drawing an entire map before anyone could press Play. I moved that work out of startup and cut the wait for the menu from 12.3 seconds to 1.5 in the same browser setup.</p>
+        </article>
+        <article class="project skill">
           <h3>Prompt engineering</h3>
-          <p>I use AI to compare approaches, draft code and find gaps in my tests. I give the model relevant code and examples of the behavior I expect, then review the changes and test them myself.</p>
+          <p>I use AI to explore implementation options. I give it the relevant code, spell out what needs to stay intact and describe how I’ll judge the result. For visual work, I compare screenshots and animation frames, then use what I see to guide the next revision.</p>
         </article>
       </section>
       <button id="repack">Back to camp ↑</button>
