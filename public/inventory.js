@@ -16,6 +16,7 @@
   const clamp = (n) => Math.max(0, Math.min(1, n))
   const ease = (n) => n * n * (3 - 2 * n)
   let start, end, panels, distance, pinAt
+  let ticket = 0
   let settled = false
   const pose = (x, y, angle, scale) =>
     `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`
@@ -31,6 +32,7 @@
       }
     }
     for (const el of cards) el.style.transform = ''
+    ticket = Math.min(0.048, 36 / work.clientWidth)
     pinAt = work.getBoundingClientRect().top + scrollY
     start = center(pack)
     start.y += scrollY
@@ -86,39 +88,47 @@
 
   function spill() {
     const y = Math.max(0, scrollY)
-    const progress = reduced.matches ? 1 : clamp(y / distance)
     const done = y >= panels.at(-1).to + 52
     if (!switching && settled && done) return
     settled = done
-    const fall = clamp(progress / 0.46)
-    const bounce = Math.sin(Math.PI * clamp((progress - 0.46) / 0.19))
+    // Keep the pack upright. Ease into the landing before lifting its lid.
+    const fall = reduced.matches
+      ? 1
+      : clamp(y / Math.max(1, panels[0].from - 65))
+    const travel = ease(fall)
+    const open = lid ?? openingAt(y)
     const scale = (start.width * 24) / 18 / end.width
-    const dx = (start.x - end.x) * (1 - ease(fall))
-    const dy = (start.y - pinAt - end.y) * (1 - fall * fall) - bounce * 14
-    const turn = 123 * ease(fall) - bounce * 15
+    const dx = (start.x - end.x) * (1 - travel)
+    const dy =
+      (start.y - pinAt - end.y) * (1 - travel) + open * end.width * 0.08
+    const size = scale + (1 - scale) * travel
     sprite.style.visibility = y || reduced.matches ? 'visible' : 'hidden'
     pack.style.pointerEvents = y && !reduced.matches ? 'none' : ''
     ink.clearRect(-8, -8, 36, 34)
-    paintPack(ink, burning, lid ?? openingAt(y))
-    sprite.style.transform = pose(dx, dy, turn, scale + (1 - scale) * fall)
+    paintPack(ink, burning, open, 1 - travel)
+    sprite.style.transform = pose(dx, dy, 0, size)
 
-    // Once the heading sticks, the mouth travels with it in page coordinates.
-    const mouth = end.x + end.width * 0.28
-    const opening = end.y + end.width * 0.22 + Math.max(0, y - pinAt)
+    const mouth = end.x + dx
+    const opening =
+      end.y + dy - end.width * 0.22 * size + Math.max(0, y - pinAt)
     cards.forEach((card, i) => {
       const panel = panels[i]
       const scrollAmount = amountAt(panel, y)
       const t = scrollAmount * (reveal[i] ?? 1)
-      const x = (mouth - panel.x) * (1 - t)
-      // Drop into the gap before expanding to full width.
-      const top = (opening - panel.y) * (1 - t * (2 - scrollAmount))
+      // Keep the panel small until it clears the backpack and tabs.
+      const exit = clamp(t / 0.17)
+      const unfold = clamp((t - 0.17) / 0.83)
+      const lip = end.y * 2 + Math.max(0, y - pinAt) + 15
+      const x = (mouth - panel.x) * (1 - unfold)
+      const top =
+        (opening + (lip - opening) * exit - panel.y) *
+        (1 - unfold * (2 - scrollAmount))
+      const width = ticket * exit + (scrollAmount - ticket) * unfold
       card.classList.toggle('unpacking', t > 0 && t < 1)
-      card.style.opacity = clamp(t * 5)
+      card.style.opacity = clamp(t * 16)
       card.style.pointerEvents = t < 0.9 ? 'none' : ''
       card.style.transform =
-        t === 1
-          ? ''
-          : pose(x, top, (1 - t) * (i % 2 ? 10 : -10), scrollAmount * t)
+        t === 1 ? '' : pose(x, top, (1 - t) * (i % 2 ? 4 : -4), width)
     })
   }
   const watch = new ResizeObserver(measure)

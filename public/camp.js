@@ -41,102 +41,65 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
   if (crossing) drawFire()
 }
 
-// The bedroll and top flap tip toward the log while the base stays planted.
-const packRows = [
-  '..........####......',
-  '......####shhs####..',
-  '.....#lmmsllllsllm#.',
-  '....#lmtmsmmmmsmtmt#',
-  '....#mttmsmmmmsmttm#',
-  '....#ttttsbbbbsttt#.',
-  '....s####s####s###..',
-  '...#booooooohhrbs#..',
-  '...#rossrrrossrb#s#.',
-  '..#brsgsrrrsgsbs#s#.',
-  '..#sbsosbbbsosb#ss#.',
-  '.#os##########b#s#..',
-  '.#rsboooooohr#s##...',
-  '.#bsrsssssgss#s#....',
-  '.#bsrrrrrrgrb#s#....',
-  '.#ssrrrroorrb#s#....',
-  '.#sb#bbbbbbb#s#.....',
-  '..############......',
+// One silhouette from the lakeshore to the project tabs. The lid travels
+// on the back seam, uncovering the lined opening above the front pocket.
+const packBody = [
+  '....############....',
+  '...#rohhhhhhhoor#...',
+  '..#rhsssssssssshr#..',
+  '..#os##########so#..',
+  '..#os##########so#..',
+  '..#rs##########sr#..',
+  '..#brhhhhhhhhhorb#..',
+  '..#oosoooooooosor#..',
+  '.##rbsrrrghrrrsrb##.',
+  '#hrbsggsghhssggsbho#',
+  '#orbsggsrrrrsggsbro#',
+  '#rb##############br#',
+  '#rb#ohhhhhhhhhoor#b#',
+  '#bb#orrsssssssrbr#b#',
+  '#bb#orrrrgrrrrrbr#b#',
+  '#ss#brrrrrrrrrrbb#s#',
+  '.###bbbbbbbbbbbb###.',
+  '...##############...',
 ]
-
-function paintPack(brush, lit, open = 0) {
-  const colors = {
-    '#': '#171222',
-    s: '#482333',
-    b: '#74323a',
-    r: '#b04a39',
-    o: lit ? '#ff9750' : '#eb7949',
-    h: '#ffc174',
-    g: '#ffdc80',
-    t: '#2c616b',
-    m: '#479c94',
-    l: lit ? '#bdfbc5' : '#89dace',
+const packLid = [
+  '.......######.......',
+  '......#shhhhs#......',
+  '..################..',
+  '.#lllslllllllslllm#.',
+  '.#lmmsmmmmmmmsmmmt#.',
+  '.#tmmbmmmmmmmbmmtt#.',
+  '..#ttstttttttsttt#..',
+  '...##############...',
+]
+function paintPack(brush, lit, open = 0, lean = 1) {
+  const palette = {
+    '#': '#170f24',
+    s: '#492136',
+    b: '#793039',
+    r: '#bf4635',
+    o: lit ? '#ff9750' : '#ef7543',
+    h: '#ffb760',
+    g: '#ffe397',
+    t: '#225368',
+    m: '#39918e',
+    l: lit ? '#bdfbc5' : '#83e0c6',
   }
-  const drawRows = (from, to, offsetX = 0, offsetY = 0, skew = false) => {
-    packRows.forEach((row, j) => {
-      if (j < from || j >= to) return
+  function layer(rows, top) {
+    rows.forEach((row, j) => {
+      const y = top + j
+      const offset = Math.round(((8 - y) * lean) / 6)
       for (let i = 0; i < row.length; i++) {
-        if (!colors[row[i]]) continue
-        brush.fillStyle = colors[row[i]]
-        const perspective = skew ? Math.round((j - from) * 0.42) : 0
-        brush.fillRect(
-          i + Math.round((9 - j) / 5) + offsetX + perspective,
-          j + offsetY,
-          1,
-          1,
-        )
+        const color = palette[row[i]]
+        if (!color) continue
+        brush.fillStyle = color
+        brush.fillRect(i + offset, y, 1, 1)
       }
     })
   }
-
-  // The resting pose stays pixel-for-pixel identical to the camp sprite.
-  if (open <= 0) return drawRows(0, packRows.length)
-  drawRows(6, packRows.length)
-
-  const amount = Math.max(0, Math.min(1, open))
-  brush.save()
-  brush.globalAlpha *= amount
-  // The pack mouth opens into a deep, warm-lined pocket.
-  brush.fillStyle = '#171222'
-  brush.fillRect(3, 1, 14, 5)
-  brush.fillStyle = lit ? '#512d35' : '#62323b'
-  brush.fillRect(4, 2, 12, 3)
-  brush.fillStyle = lit ? '#a74b3b' : '#91423b'
-  brush.fillRect(4, 1, 12, 1)
-  brush.fillRect(4, 5, 12, 1)
-  brush.fillStyle = '#ffc174'
-  brush.fillRect(5, 1, 8, 1)
-  brush.fillStyle = '#171222'
-  brush.fillRect(6, 2, 8, 3)
-  brush.fillStyle = lit ? '#ff9c58' : '#d8754a'
-  brush.fillRect(7, 3, 5, 1)
-
-  // Teal bedroll and stitched flap tip away from the hinge in stepped rows.
-  brush.restore()
-  brush.save()
-  const shiftX = Math.round(amount * 7)
-  const liftY = -Math.round(amount * 3)
-  // Fold the leather gusset out under the moving roll.
-  for (let j = 0; j < 5; j++) {
-    const x = 12 + Math.round((4 - j) * amount)
-    brush.fillStyle = '#171222'
-    brush.fillRect(x, j + 2, 5, 1)
-    brush.fillStyle = j === 3 ? '#ffbc60' : '#a74b3b'
-    brush.fillRect(x + 1, j + 2, 3, 1)
-  }
-  drawRows(0, 6, shiftX, liftY, amount > 0.5)
-  // Brass hinge and two short webbing straps hold the flap to the bag.
-  brush.fillStyle = '#171222'
-  brush.fillRect(4, 1, 2, 1)
-  brush.fillRect(13, 1, 2, 1)
-  brush.fillStyle = '#ffc174'
-  brush.fillRect(5, 1, 1, 1)
-  brush.fillRect(14, 1, 1, 1)
-  brush.restore()
+  layer(packBody, 0)
+  layer(packLid, -1 - Math.round(open * 5))
 }
 
 function drawSeat(ctx, x, y, lit) {
