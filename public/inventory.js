@@ -36,17 +36,17 @@
     start.y += scrollY
     end = center(sprite.parentElement)
     end.y = bar.offsetHeight / 2
-    distance = Math.min(440, innerHeight * 0.56)
+    distance = Math.min(330, innerHeight * 0.45)
     // Use each card's normal position, including wrapped text on phones.
     // Separate scroll ranges keep unpacking and repacking strictly sequential.
     let previous = distance * 0.46
-    const duration = Math.min(310, innerHeight * 0.38, work.offsetTop * 0.35)
+    const duration = Math.min(160, innerHeight * 0.22, work.offsetTop * 0.22)
     panels = cards.map((el) => {
       const point = center(el)
       point.height = el.offsetHeight
       point.y += scrollY - pinAt
       const entry = point.y - el.offsetHeight / 2 + pinAt - innerHeight
-      const from = Math.max(previous, entry - 60)
+      const from = Math.max(previous, entry - 100)
       const to = from + duration
       previous = to
       return { ...point, from, to }
@@ -189,10 +189,11 @@
         )
       })
     if (unpack) visible.reverse()
-    const flapTime = 160 * (1 - initialLid)
-    const cardTime = unpack ? 340 : 300
-    const interval = cardTime + 44
-    const flight = Math.max(0, visible.length * interval - 44)
+    const flapTime = 85 * (1 - initialLid)
+    const cardTime = unpack ? 155 : 130
+    const gap = 22
+    const interval = cardTime + gap
+    const flight = Math.max(0, visible.length * interval - gap)
     const total = flight + flapTime
     return new Promise((resolve) => {
       function step(now) {
