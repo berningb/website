@@ -7,14 +7,14 @@
     <title>Poe — Games &amp; web experiments</title>
     <script>
       try {
-        if (localStorage.getItem('poe-theme') === 'night') {
-          document.documentElement.classList.add('night')
+        if (localStorage.getItem("poe-theme") === "night") {
+          document.documentElement.classList.add("night");
         }
       } catch {
         // Storage can be blocked by browser privacy settings.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=orbit1" />
+    <link rel="stylesheet" href="style.css?v=hearth1" />
     <script src="sky.js?v=orbit1" defer></script>
   </head>
   <body>
@@ -27,8 +27,37 @@
           <nav>
             <button aria-label="Switch to night" title="Switch to night">
               <span class="orbit" aria-hidden="true">
-                <span class="moon">☾</span>
-                <span class="sun">☀</span>
+                <span class="moon">
+                  <svg
+                    viewBox="0 0 14 14"
+                    aria-hidden="true"
+                    shape-rendering="crispEdges"
+                  >
+                    <path
+                      fill="#a4c6fa"
+                      d="M5 1h3v1H6v2H5v3h1v2h2v1h4V9h1v2h-2v1H9v1H5v-1H3v-1H2V9H1V5h1V3h1V2h2z"
+                    />
+                    <path
+                      fill="#fff6db"
+                      d="M5 1h3v1H6v2H5v3h1v2h2v1h3v1H5v-1H3V8H2V4h1V3h1V2h1z"
+                    />
+                    <path fill="#ffcc84" d="M10 2h1v2h2v1h-2v2h-1V5H8V4h2z" />
+                  </svg>
+                </span>
+                <span class="sun">
+                  <svg
+                    viewBox="0 0 14 14"
+                    aria-hidden="true"
+                    shape-rendering="crispEdges"
+                  >
+                    <path
+                      fill="#ffae67"
+                      d="M6 0h2v2H6zM6 12h2v2H6zM0 6h2v2H0zM12 6h2v2h-2zM2 2h2v2H2zM10 2h2v2h-2zM2 10h2v2H2zM10 10h2v2h-2zM5 3h4v1h1v1h1v4h-1v1H9v1H5v-1H4V9H3V5h1V4h1z"
+                    />
+                    <path fill="#ffe990" d="M5 3h4v1h1v4H9v1H5V8H3V5h1V4h1z" />
+                    <path fill="#fffbe1" d="M5 4h2v1H5v2H4V5h1z" />
+                  </svg>
+                </span>
               </span>
             </button>
 
@@ -127,6 +156,31 @@
             </a>
           </div>
           <small>Unzip and open index.html in your browser.</small>
+        </div>
+      </article>
+      <article class="project hearth">
+        <div
+          class="cover"
+          role="img"
+          aria-label="A windmill turns beside cottages and a flickering campfire"
+        ></div>
+        <div>
+          <h3>Hearth</h3>
+          <p>
+            Build a settlement, assign villagers to jobs, and craft what they
+            need to survive. Keep the town fed and defend it from raids.
+          </p>
+          <div class="actions">
+            <a
+              href="https://github.com/berningb/hearth"
+              aria-label="Hearth source on GitHub"
+              title="Source on GitHub"
+            >
+              <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                <use href="#github-mark" />
+              </svg>
+            </a>
+          </div>
         </div>
       </article>
     </main>
