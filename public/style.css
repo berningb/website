@@ -763,6 +763,26 @@ body {
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
   padding-bottom: 20px;
 }
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stack li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 28px/1 Jersey;
+}
+.stack svg { width: 32px; height: 32px; }
+@media (max-width: 520px) {
+  .stack { gap: 10px 14px; }
+  .stack li { font-size: 21px; gap: 5px; }
+  .stack svg { width: 23px; height: 23px; }
+}
 .project.skill h3 {
   font-size: clamp(40px, 4.4vw, 62px);
   margin: 0 0 8px;
