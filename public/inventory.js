@@ -3,7 +3,7 @@
   const pack = field('pack')
   const sprite = field('falling-pack')
   const ink = sprite.getContext('2d')
-  ink.translate(2, 1)
+  ink.translate(8, 8)
   const bar = work.querySelector('.unpack')
   const tabs = [...bar.querySelectorAll('[role=tab]')]
   const sections = tabs.map((tab) => field(tab.getAttribute('aria-controls')))
@@ -11,7 +11,8 @@
     requested = 0,
     switching = false
   let cards = [...sections[active].children]
-  let reveal = 1
+  let reveal = []
+  let lid = null
   const clamp = (n) => Math.max(0, Math.min(1, n))
   const ease = (n) => n * n * (3 - 2 * n)
   let start, end, panels, distance, pinAt
@@ -62,15 +63,33 @@
         p.to = first + (p.to - first) * ratio
       }
     }
+    // Leave a short run of scroll after the final landing for the flap.
+    panels.at(-1).to -= Math.min(
+      52,
+      (panels.at(-1).to - panels.at(-1).from) * 0.24,
+    )
     settled = false
     spill()
+  }
+
+  const amountAt = (p, y) =>
+    reduced.matches ? 1 : ease(clamp((y - p.from) / (p.to - p.from)))
+  function openingAt(y) {
+    if (reduced.matches) return 0
+    const first = panels[0].from
+    const last = panels.at(-1)
+    const close = Math.min(52, (last.to - last.from) * 0.24)
+    return ease(
+      clamp(Math.min((y - first + 65) / 65, (last.to + close - y) / close)),
+    )
   }
 
   function spill() {
     const y = Math.max(0, scrollY)
     const progress = reduced.matches ? 1 : clamp(y / distance)
-    if (!switching && settled && y >= panels.at(-1).to) return
-    settled = y >= panels.at(-1).to
+    const done = y >= panels.at(-1).to + 52
+    if (!switching && settled && done) return
+    settled = done
     const fall = clamp(progress / 0.46)
     const bounce = Math.sin(Math.PI * clamp((progress - 0.46) / 0.19))
     const scale = (start.width * 24) / 18 / end.width
@@ -79,8 +98,8 @@
     const turn = 123 * ease(fall) - bounce * 15
     sprite.style.visibility = y || reduced.matches ? 'visible' : 'hidden'
     pack.style.pointerEvents = y && !reduced.matches ? 'none' : ''
-    ink.clearRect(-2, -1, 24, 20)
-    paintPack(ink, burning)
+    ink.clearRect(-8, -8, 36, 34)
+    paintPack(ink, burning, lid ?? openingAt(y))
     sprite.style.transform = pose(dx, dy, turn, scale + (1 - scale) * fall)
 
     // Once the heading sticks, the mouth travels with it in page coordinates.
@@ -88,13 +107,8 @@
     const opening = end.y + end.width * 0.22 + Math.max(0, y - pinAt)
     cards.forEach((card, i) => {
       const panel = panels[i]
-      const scrollAmount = reduced.matches
-        ? 1
-        : ease(clamp((y - panel.from) / (panel.to - panel.from)))
-      const stagger = i * 0.18
-      const t =
-        scrollAmount *
-        ease(clamp(reveal * (1 + 0.18 * (cards.length - 1)) - stagger))
+      const scrollAmount = amountAt(panel, y)
+      const t = scrollAmount * (reveal[i] ?? 1)
       const x = (mouth - panel.x) * (1 - t)
       // Drop into the gap before expanding to full width.
       const top = (opening - panel.y) * (1 - t * (2 - scrollAmount))
@@ -119,26 +133,50 @@
   window.addEventListener('scroll', spill, { passive: true })
   reduced.addEventListener('change', measure)
   measure()
-  // A shared reveal value keeps the scroll pose intact while a tab packs away.
-  function animateTo(target) {
-    const started = performance.now()
-    const duration = target ? 530 : 420
+  // Everything shares one route. Clear the nearest slot first, then fill
+  // the farthest slot first so a moving panel never crosses a parked one.
+  function animateTo(unpack) {
+    let last = performance.now()
+    let elapsed = 0
     const initialY = scrollY
+    const initialLid = openingAt(initialY)
+    const visible = panels
+      .map((p, i) => i)
+      .filter((i) => {
+        const p = panels[i]
+        return (
+          amountAt(p, initialY) > 0 &&
+          pinAt + p.y + cards[i].offsetHeight / 2 > initialY + bar.offsetHeight
+        )
+      })
+    if (unpack) visible.reverse()
+    const flapTime = 160 * (1 - initialLid)
+    const cardTime = unpack ? 245 : 210
+    const interval = cardTime + 44
+    const flight = Math.max(0, visible.length * interval - 44)
+    const total = flight + flapTime
     return new Promise((resolve) => {
       function step(now) {
-        const t = reduced.matches ? 1 : clamp((now - started) / duration)
-        reveal = target ? t : 1 - t
-        if (!target && initialY < pinAt) {
-          window.scrollTo({
-            top: initialY + (pinAt - initialY) * ease(t),
-            behavior: 'instant',
-          })
-        }
+        elapsed = reduced.matches
+          ? total
+          : Math.min(total, elapsed + Math.min(40, Math.max(0, now - last)))
+        last = now
+        const moving = unpack ? elapsed : elapsed - flapTime
+        const flap = unpack ? total - elapsed : elapsed
+        lid =
+          initialLid +
+          (1 - initialLid) * ease(clamp(flap / Math.max(1, flapTime)))
+        reveal = panels.map((p, i) => {
+          const rank = visible.indexOf(i)
+          if (rank < 0) return unpack ? 1 : 0
+          const fraction = ease(clamp((moving - interval * rank) / cardTime))
+          return unpack ? fraction : 1 - fraction
+        })
         spill()
-        if (t === 1) resolve()
+        if (elapsed >= total) resolve()
         else requestAnimationFrame(step)
       }
-      step(started)
+      step(last)
     })
   }
 
@@ -154,6 +192,7 @@
       await animateTo(0)
       sections[active].hidden = true
       active = requested
+      reveal = Array(sections[active].childElementCount).fill(0)
       sections[active].hidden = false
       cards = [...sections[active].children]
       // Reset behind the sticky tabs while every card is inside the bag.
@@ -161,7 +200,10 @@
       measure()
       await animateTo(1)
     }
+    reveal = []
+    lid = null
     switching = false
+    spill()
   }
   tabs.forEach((tab, i) => {
     tab.onclick = () => select(i)
