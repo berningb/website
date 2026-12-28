@@ -287,12 +287,12 @@ h3 {
   background-image: url(/bender-night.png);
 }
 .hearth .cover {
-  background-image: url(/hearth-strip.png);
+  background-image: url(/hearth-strip.png?v=2);
   background-size: 100% 4800%;
   --cycle: 3s steps(48, jump-none);
 }
 .hearth .cover::after {
-  background-image: url(/hearth-night.png);
+  background-image: url(/hearth-night.png?v=2);
 }
 @keyframes frames {
   to {
@@ -360,20 +360,13 @@ h3 {
   width: 23px;
   height: 23px;
 }
-.download {
-  padding: 0 18px;
-}
+
 small {
   display: block;
   margin-top: 20px;
   color: var(--muted);
 }
-
-.hearth .actions {
-  flex-wrap: wrap;
-}
-.hearth .download {
-  font-size: 16px;
-  padding: 0 12px;
-  gap: 8px;
+.updated {
+  margin-top: 10px;
+  font-size: 14px;
 }
