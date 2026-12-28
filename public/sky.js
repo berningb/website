@@ -5,7 +5,7 @@ let night = document.documentElement.classList.contains('night')
 
 function syncTheme() {
   document.documentElement.classList.toggle('night', night)
-  toggle.textContent = night ? '☀' : '☾'
+
   toggle.title = night ? 'Switch to sunset' : 'Switch to night'
   toggle.setAttribute('aria-label', toggle.title)
 }
