@@ -143,8 +143,17 @@
     ['#141428', '#211d38', '#30294b', '#453d66', '#5a5788'],
   ]
   function carve(canvas, side, width, height, scale) {
+    const lake = document.querySelector('header > canvas')
+    const pixel = lake.clientHeight / lake.height
+    // Leave the snow, grass and shoreline silhouettes visible above the soil.
+    const bank = Math.round(lake.height * (side ? 0.856 : 0.89))
+    const overlap = Math.max(
+      0,
+      Math.floor(((lake.height - bank - 17) * pixel) / scale),
+    )
+    canvas.style.top = -overlap * scale + 'px'
     const w = (canvas.width = Math.ceil(width / scale))
-    const h = (canvas.height = Math.ceil(height / scale))
+    const h = (canvas.height = Math.ceil(height / scale) + overlap)
     canvas.style.width = w * scale + 'px'
     canvas.style.height = h * scale + 'px'
     const c = canvas.getContext('2d')
@@ -204,8 +213,7 @@
           for (let j = 0; j < 6; j++) rect(x + j, y + j * 2, 1, 2, '#844039')
       }
     }
-    if (w < 14) return
-    for (let y = 55 + roll(45); y < h; y += 54 + roll(67)) {
+    for (let y = 55 + roll(45); w >= 14 && y < h; y += 54 + roll(67)) {
       const x = Math.max(
         2,
         edge[y] - 10 - roll(Math.max(1, Math.floor(w * 0.48))),
@@ -221,6 +229,21 @@
         rect(u, v, 2, 2, ore[1])
         rect(u, v, 1, 1, ore[2])
       }
+    }
+    // Follow the bank into the cave. On wide monitors the right gutter
+    // extends past the grassy ledge, so let the rock widen below the water.
+    const ledge = (lake.clientWidth * (side ? 0.14 : 0.34)) / scale
+    for (let x = 0; x < w; x++) {
+      const slope = Math.max(0, x - ledge + overlap)
+      const roughness = 3 + 2 * Math.sin(x / 5 + side) + roll(3)
+      const top = Math.round(
+        roughness + Math.min(x, ledge) * 0.035 +
+          Math.min(slope, overlap) + Math.max(0, x - ledge) * 0.65,
+      )
+      c.clearRect(x, 0, 1, top)
+      rect(x, top, 1, 2, '#100e21')
+      rect(x, top + 2, 1, 3, '#100e21aa')
+      rect(x, top + 5, 1, 4, '#100e2155')
     }
   }
   const walls = ['left', 'right'].map((side) => {
