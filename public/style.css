@@ -46,15 +46,20 @@ main,
 nav {
   display: flex;
   align-items: center;
-  gap: 32px;
+  justify-content: flex-end;
+  gap: 20px;
   padding-top: 26px;
   font-size: 16px;
 }
-#pause {
-  margin-right: auto;
-  font: 18px Space;
-  width: 36px;
-  margin-left: -16px;
+nav > * {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+nav svg {
+  width: 24px;
+  height: 24px;
 }
 button {
   font: 32px/1 Georgia;
@@ -149,7 +154,7 @@ h3 {
     margin-top: 9px;
   }
   nav {
-    gap: 20px;
+    gap: 12px;
     padding-top: 16px;
   }
 
@@ -190,12 +195,22 @@ h3 {
     background-position: center 100%;
   }
 }
+.vortex .cover {
+  --cycle: 1.65s steps(32, jump-none);
+}
+.bender .cover {
+  --cycle: 2.8s steps(56, jump-none);
+}
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.paused) .vortex:is(:hover, :focus-within) .cover {
-    animation: frames 1.65s steps(32, jump-none) infinite;
+  @media (hover: hover) {
+    .project:is(:hover, :focus-within) .cover {
+      animation: frames var(--cycle) infinite;
+    }
   }
-  body:not(.paused) .bender:is(:hover, :focus-within) .cover {
-    animation: frames 2.8s steps(56, jump-none) infinite;
+  @media (hover: none), (pointer: coarse) {
+    .cover.in-view {
+      animation: frames var(--cycle) infinite;
+    }
   }
 }
 .actions {
@@ -230,4 +245,3 @@ small {
   margin-top: 20px;
   color: #cfc8dd;
 }
-

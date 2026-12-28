@@ -246,8 +246,6 @@ function buildScene() {
 }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const pause = document.querySelector('#pause')
-let paused = reduced.matches
 let visible = true
 let elapsed = 0
 let last = 0
@@ -271,13 +269,9 @@ function tick(now) {
   }
 }
 function resume() {
-  document.body.classList.toggle('paused', paused)
   cancelAnimationFrame(frame)
   last = performance.now()
-  if (visible && !paused) frame = requestAnimationFrame(tick)
-  pause.textContent = paused ? '▶' : 'Ⅱ'
-  pause.title = paused ? 'Play animation' : 'Pause animation'
-  pause.setAttribute('aria-label', pause.title)
+  if (visible && !reduced.matches) frame = requestAnimationFrame(tick)
 }
 function rebuild() {
   previous = null
@@ -294,20 +288,13 @@ toggle.onclick = () => {
   toggle.title = night ? 'Switch to sunset' : 'Switch to night'
   toggle.setAttribute('aria-label', toggle.title)
   rebuild()
-  if (!paused) {
+  if (!reduced.matches) {
     previous = snapshot
     transition = performance.now()
     ctx.drawImage(previous, 0, 0)
   }
 }
-pause.onclick = () => {
-  paused = !paused
-  previous = null
-  render(elapsed)
-  resume()
-}
 reduced.onchange = () => {
-  paused = reduced.matches
   rebuild()
   resume()
 }
@@ -319,3 +306,9 @@ new IntersectionObserver(([entry]) => {
 rebuild()
 resume()
 
+const covers = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    entry.target.classList.toggle('in-view', entry.intersectionRatio >= 0.25)
+  }
+}, { threshold: 0.25 })
+document.querySelectorAll('.cover').forEach((cover) => covers.observe(cover))
