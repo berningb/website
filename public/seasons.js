@@ -168,5 +168,5 @@ function drawShore(brush, season, dark) {
   }
   tree(x - 68, y, w < 300 ? 37 : 48, false)
   if (w >= 300) tree(x - 104, y, 38, true)
-  tree(right + Math.min(34, w - right - 1), bank, w < 300 ? 34 : 52, true)
+  tree(Math.min(right + 34, w - 12), bank, w < 300 ? 34 : 52, true)
 }

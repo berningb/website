@@ -49,10 +49,6 @@ function unlock(key) {
 }
 function refreshJournal() {
   field('count').textContent = found.size + ' / ' + Object.keys(secrets).length
-  field('cabin').textContent =
-    found.size >= 6
-      ? 'Your lakeside cabin is complete.'
-      : 'Each pair of discoveries adds to your cabin.'
   journal.querySelector('ul').replaceChildren(
     ...Object.entries(secrets).map(([key, labels]) => {
       const item = document.createElement('li')
@@ -293,10 +289,8 @@ function lake(t) {
   const deerVisible = seasonNow === 'Winter'
   field('deer').hidden = !deerVisible
   if (deerVisible) spot('deer', right - 2, bank - 11 - hop)
-  drawVisitors(ctx, w, h, t, seasonNow, phase, found.size)
+  drawGuest(w, h, t, seasonNow)
   drawBottle(t, w, h)
-  const cats = campCats(t, activity === 'fish' ? age : -1)
-  drawCats(ctx, x, y, cats, false)
   drawCamp(
     ctx,
     x,
@@ -306,7 +300,7 @@ function lake(t) {
     activity,
     reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
   )
-  drawCats(ctx, x, y, cats, true)
+  drawCats(x, y, t)
   if (deerVisible)
     highlight('deer', right, bank, (layer) => {
       brush = layer

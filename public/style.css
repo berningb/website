@@ -483,10 +483,6 @@ dialog h2 {
   font: 16px Space;
   color: var(--accent);
 }
-#cabin {
-  font-size: 14px;
-  color: var(--muted);
-}
 #sounds {
   appearance: none;
   margin: 0;
