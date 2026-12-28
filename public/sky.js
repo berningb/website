@@ -209,21 +209,20 @@ function buildScene(night, ctx) {
       const x = ((cloud.x + t * cloud.speed + w * 0.2) % (w * 1.2)) - w * 0.2
       rect(x, cloud.y, cloud.length, 1, night ? '#7773b277' : '#ffac8377')
     }
-    if (!night) {
-      for (let i = 0; i < 5; i++) {
-        const x = w + 6 - ((t * 10 + w * 0.13 + i * 10) % (w + 64))
-        const y =
-          cy -
-          radius * 0.5 -
-          Math.max(0, w * 0.65 - x) * (mobile ? 0.85 : 0.31) +
-          Math.abs(2 - i) * 4 +
-          Math.sin(t + i) * 2
-        const flap = Math.round(1.6 * Math.sin(t * 5 + i * 3))
-        rect(x - 1, y, 3, 1, '#321d44')
-        for (const side of [-1, 1]) {
-          rect(x + side * 2, y - 1 + Math.trunc(flap / 2), 1, 1, '#321d44')
-          rect(x + side * 3, y - 1 + flap, 1, 1, '#321d44')
-        }
+    const silhouette = night ? '#090a20' : '#321d44'
+    for (let i = 0; i < 5; i++) {
+      const x = w + 6 - ((t * 10 + w * 0.13 + i * 10) % (w + 64))
+      const y =
+        cy -
+        radius * 0.5 -
+        Math.max(0, w * 0.65 - x) * (mobile ? 0.85 : 0.31) +
+        Math.abs(2 - i) * 4 +
+        Math.sin(t + i) * 2
+      const flap = Math.round(1.6 * Math.sin(t * 5 + i * 3))
+      rect(x - 1, y, 3, 1, silhouette)
+      for (const side of [-1, 1]) {
+        rect(x + side * 2, y - 1 + Math.trunc(flap / 2), 1, 1, silhouette)
+        rect(x + side * 3, y - 1 + flap, 1, 1, silhouette)
       }
     }
   }
