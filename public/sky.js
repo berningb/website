@@ -71,56 +71,87 @@ function buildScene(night, ctx) {
   }
 
   // Bake the silhouette once so the forest stays still between frames.
-  const land = document.createElement('canvas')
-  land.width = w
-  land.height = h
-  const brush = land.getContext('2d')
-  function landRect(x, y, width, height, color) {
-    brush.fillStyle = color
-    brush.fillRect(
-      Math.round(x),
-      Math.round(y),
-      Math.ceil(width),
-      Math.ceil(height),
-    )
-  }
-  function pine(x, y, size, color) {
-    landRect(x, y - size, 1, size + 1, color)
-    for (let j = 2; j < size * 0.91; j++) {
-      const half = Math.floor(j * (0.08 + random() * 0.11))
-      landRect(x - half, y - size + j, 2 * half + 1, 2, color)
+  const terrainSeed = seed
+  const paintLand = scenery(w, h, (brush, current) => {
+    seed = terrainSeed
+    function landRect(x, y, width, height, color) {
+      brush.fillStyle = color
+      brush.fillRect(
+        Math.round(x),
+        Math.round(y),
+        Math.ceil(width),
+        Math.ceil(height),
+      )
     }
-  }
-  const colors = night
-    ? ['#494488', '#302d68', '#211c45', '#100e21']
-    : ['#b54d75', '#73366d', '#392355', '#100e21']
-  const foliage = {
-    Spring: ['#75365e', '#3e2958'],
-    Summer: ['#534068', '#20344c'],
-    Autumn: ['#943e50', '#50203c'],
-    Winter: ['#744569', '#39295a'],
-  }
-  if (!night) [colors[1], colors[2]] = foliage[seasonName()]
-  colors.forEach((color, layer) => {
-    const base = coast + [0, 2, 9, h - coast][layer]
-    let noise = 0
-    for (let x = 0; x < w; x++) {
-      noise = noise * 0.94 + random() * 2 - 1
-      const u = x / w
-      const edge = Math.abs(u - 0.67)
-      const ridge =
-        Math.sin(u * 21 + layer * 3) * 0.05 + Math.sin(u * 48 + layer) * 0.022
-      let depth = (edge * 0.56 + ridge + 0.07 - layer * 0.075) * h + noise
-      if (layer === 3)
-        depth = (Math.max(0.39 - u, u - 0.79, 0) * 0.55 + 0.025) * h + noise
-      if (depth <= 0) continue
-      const y = base - depth
-      landRect(x, y, 1, depth + 1, color)
-      if (layer >= 2 && random() < 0.32)
-        pine(x, y, 4 + random() * depth * 0.8, color)
+    function pine(x, y, size, color) {
+      landRect(x, y - size, 1, size + 1, color)
+      for (let j = 2; j < size * 0.91; j++) {
+        const half = Math.floor(j * (0.08 + random() * 0.11))
+        const row = y - size + j
+        const tier = Math.max(3, Math.round(size / 5))
+        let needle = color
+        if (current === 'Winter' && size > 9) {
+          const snow = night ? '#808fbc' : '#b6adcf'
+          const shadow = night ? '#46507e' : '#756d99'
+          for (let i = -half; i <= half; i++) {
+            const bough = (j + size - Math.abs(i) * 1.1) % tier
+            landRect(
+              x + i,
+              row,
+              1,
+              2,
+              bough < 1.3 ? snow : bough < 3 ? shadow : color,
+            )
+          }
+          continue
+        } else if (current === 'Autumn' && size > 9 && j < size * 0.78) {
+          const red = Math.sin(x * 2.5) > 0
+          needle = red
+            ? night
+              ? '#932739'
+              : '#b63426'
+            : night
+              ? '#b14d29'
+              : '#e16120'
+        }
+        landRect(x - half, row, 2 * half + 1, 2, needle)
+      }
     }
+    const colors = night
+      ? ['#494488', '#302d68', '#211c45', '#100e21']
+      : ['#b54d75', '#73366d', '#392355', '#100e21']
+    const foliage = {
+      Spring: ['#75365e', '#3e2958'],
+      Summer: ['#534068', '#20344c'],
+      Autumn: ['#992e39', '#7b2b33'],
+      Winter: ['#744569', '#39295a'],
+    }
+    if (!night) [colors[1], colors[2]] = foliage[current]
+    colors.forEach((color, layer) => {
+      const base = coast + [0, 2, 9, h - coast][layer]
+      let noise = 0
+      for (let x = 0; x < w; x++) {
+        noise = noise * 0.94 + random() * 2 - 1
+        const u = x / w
+        const edge = Math.abs(u - 0.67)
+        const ridge =
+          Math.sin(u * 21 + layer * 3) * 0.05 + Math.sin(u * 48 + layer) * 0.022
+        let depth = (edge * 0.56 + ridge + 0.07 - layer * 0.075) * h + noise
+        if (layer === 3)
+          depth = (Math.max(0.39 - u, u - 0.79, 0) * 0.55 + 0.025) * h + noise
+        if (depth <= 0) continue
+        const y = base - depth
+        landRect(x, y, 1, depth + 1, color)
+        if (current === 'Winter' && layer >= 2) {
+          landRect(x, y, 1, layer === 3 ? 6 : 2, night ? '#7283ad' : '#bebada')
+        }
+        if (layer >= 2 && random() < 0.32)
+          pine(x, y, 4 + random() * depth * 0.8, color)
+      }
+    })
+    landRect(0, h - 4, w, 4, '#100e21')
+    drawShore(brush, current, night)
   })
-  landRect(0, h - 4, w, 4, '#100e21')
 
   const lights = Array.from({ length: Math.ceil(w / 14) }, () => ({
     x: random() * w,
@@ -242,7 +273,7 @@ function buildScene(night, ctx) {
         night ? '#b2dff588' : '#ffdf8cbb',
       )
     }
-    ctx.drawImage(land, 0, 0)
+    paintLand(ctx, seasonName())
     for (const light of lights) {
       const x = light.x + Math.sin(t * 0.6 + light.phase) * 7
       const y = light.y + Math.cos(t * 0.9 + light.phase) * 5
@@ -298,7 +329,8 @@ function paintCovers() {
 function tick(now) {
   frame = requestAnimationFrame(tick)
   const delta = now - last
-  if ((!visible || phase === Number(night)) && delta < 50) return
+  if (now > fadeUntil && (!visible || phase === Number(night)) && delta < 50)
+    return
   last = now
   elapsed += Math.min(delta, 100) / 1000
   if (visible) render(now)

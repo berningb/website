@@ -61,10 +61,21 @@ journal.onclick = (e) => {
       journal.close()
   }
 }
+let fadeUntil = 0
+let previousWeather = weather.value
+let currentWeather = weather.value
+let weatherStart = -2000
 for (const select of [season, weather])
   select.onchange = () => {
     saveField(select.id, select.value)
-    rebuild()
+    if (select === weather) {
+      previousWeather = currentWeather
+      currentWeather = weather.value
+      weatherStart = performance.now()
+    }
+    fadeUntil = performance.now() + 1650
+    render(performance.now())
+    paintCovers()
   }
 let burning = false
 let activity = 'idle'
@@ -108,23 +119,26 @@ field('deer').onclick = () => {
   unlock('stag')
   render(performance.now())
 }
-let lastSpark = 0
-document.addEventListener('pointermove', (event) => {
-  if (
-    event.pointerType !== 'mouse' ||
-    reduced.matches ||
-    event.timeStamp - lastSpark < 75
-  )
-    return
-  lastSpark = event.timeStamp
-  const spark = document.createElement('i')
-  spark.className = 'spark'
-  spark.textContent = '+'
-  spark.style.left = event.clientX + 4 + 'px'
-  spark.style.top = event.clientY + 6 + 'px'
-  document.body.append(spark)
-  setTimeout(() => spark.remove(), 500)
-})
+const spriteLayer = document.createElement('canvas')
+spriteLayer.width = 144
+spriteLayer.height = 120
+const sprite = spriteLayer.getContext('2d')
+function highlight(id, x, y, draw) {
+  const hot = field(id).matches(':hover,:focus-visible')
+  sprite.clearRect(0, 0, 144, 120)
+  sprite.save()
+  sprite.translate(72 - x, 64 - y)
+  draw(sprite)
+  sprite.restore()
+  ctx.save()
+  ctx.shadowColor = hot ? '#fff4a8' : '#ffe8aaaf'
+  ctx.shadowBlur = hot ? 8 : 4
+  ctx.drawImage(spriteLayer, x - 72, y - 64)
+  ctx.shadowBlur = 2
+  ctx.shadowColor = hot ? '#fffbe6' : '#fffbe699'
+  ctx.drawImage(spriteLayer, x - 72, y - 64)
+  ctx.restore()
+}
 function spot(id, x, y) {
   const el = field(id)
   el.style.left = (x / canvas.width) * 100 + '%'
@@ -140,19 +154,19 @@ function drawStars(t, w, h) {
   const sy = Math.round(h * 0.1)
   spot('wish', sx, sy)
   const pulse = (1 + Math.sin(t * 2.8)) / 2
-  ctx.save()
-  ctx.translate(sx, sy)
-  ctx.fillStyle = '#fff5c4'
-  ctx.globalAlpha = 0.65 + pulse * 0.35
-  ctx.fillRect(0, -1, 1, 3)
-  ctx.globalAlpha = 0.3 + pulse * 0.65
-  ctx.fillRect(-1, 0, 3, 1)
-  ctx.globalAlpha = pulse * 0.8
-  ctx.fillRect(0, -2, 1, 1)
-  ctx.fillRect(0, 2, 1, 1)
-  ctx.globalAlpha = pulse * 0.4
-  ctx.fillRect(-1, -1, 3, 3)
-  ctx.restore()
+  highlight('wish', sx, sy, (ctx) => {
+    ctx.translate(sx, sy)
+    ctx.fillStyle = '#fff5c4'
+    ctx.globalAlpha = 0.65 + pulse * 0.35
+    ctx.fillRect(0, -1, 1, 3)
+    ctx.globalAlpha = 0.3 + pulse * 0.65
+    ctx.fillRect(-1, 0, 3, 1)
+    ctx.globalAlpha = pulse * 0.8
+    ctx.fillRect(0, -2, 1, 1)
+    ctx.fillRect(0, 2, 1, 1)
+    ctx.globalAlpha = pulse * 0.4
+    ctx.fillRect(-1, -1, 3, 3)
+  })
   function streak(x, y, length) {
     for (let i = 0; i < length; i++) {
       ctx.globalAlpha = 1 - i / length
@@ -183,66 +197,21 @@ function drawStars(t, w, h) {
 function lake(t) {
   const { width: w, height: h } = canvas
   const seasonNow = seasonName()
-  const winter = seasonNow === 'Winter'
+
   const x = Math.round(w * 0.34),
     y = Math.round(h * 0.89)
   const right = Math.round(w * 0.86),
     bank = Math.round(h * 0.856)
   const ink = '#100e21'
+  let brush = ctx
   function box(a, b, width, height, color) {
-    ctx.fillStyle = color
-    ctx.fillRect(
+    brush.fillStyle = color
+    brush.fillRect(
       Math.round(a),
       Math.round(b),
       Math.round(width),
       Math.round(height),
     )
-  }
-  const rim = {
-    Spring: '#b7688e',
-    Autumn: '#c67846',
-    Winter: '#a8acc9',
-    Summer: '#4b7963',
-  }[seasonNow]
-  for (let i = 0; i < w; i++) {
-    const rough = Math.round(
-      0.45 * Math.sin(i * 0.49) + 0.55 * Math.sin(i * 0.23),
-    )
-    const left = i < x + 45
-    if (!left && i < right - 32) continue
-    const drop = left ? Math.max(0, i - x - 24) : Math.max(0, right - i - 8)
-    const edge =
-      (left ? y : bank) + Math.round(drop * 0.63 + drop ** 2 * 0.06) + rough
-    if (edge >= h) continue
-    box(i, edge, 1, h - edge, ink)
-    if ((left && i > x - 42) || (!left && i < right + 17)) {
-      box(i, edge, 1, 1 + (i % 4 === 0), rim)
-      if (i % 7 === 0 && drop === 0) box(i, edge - 2, 1, 3, rim)
-      if (i % 3 === 0) box(i, edge + 4 + (i % 5), 3, 1, '#382849')
-    }
-  }
-  // A small flowering or snow-tipped tree above camp.
-  const treeX = x - 48
-  const bark = '#201629'
-  box(treeX - 2, y - 37, 4, 41, bark)
-  const leaves = {
-    Spring: ['#965081', '#ffb4c5'],
-    Summer: ['#264750', '#5e9873'],
-    Autumn: ['#9c3541', '#ef8749'],
-    Winter: ['#343154', '#b8c9ef'],
-  }[seasonNow]
-  for (let j = 0; j < 12; j++) {
-    const side = j % 2 === 0 ? 1 : -1
-    const size = 14 - j
-    for (let k = 0; k < size; k++) {
-      const top = y - 15 - j * 2 - k * 0.58
-      box(treeX + side * k, top, 2, 2, bark)
-      if (k > size * 0.45) {
-        const crown = top - 3 - Math.round(Math.cos(k * 4 + j) * 2)
-        box(treeX + side * k, crown, 3, 5, leaves[0])
-        box(treeX + side * k, crown, 2, winter ? 1 : 2, leaves[1])
-      }
-    }
   }
   const age = t - began
   if (activity === 'fish' && age >= 7) unlock('fish')
@@ -256,50 +225,58 @@ function lake(t) {
       ? Math.round(11 * Math.sin((Math.PI * greeting) / 0.65))
       : 0
   spot('deer', right - 2, bank - 11 - hop)
-  drawCamp(
-    ctx,
+  highlight(
+    field('fire').matches(':hover,:focus-visible') ? 'fire' : 'poe',
     x,
     y,
-    t,
-    burning,
-    activity,
-    reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
+    (brush) =>
+      drawCamp(
+        brush,
+        x,
+        y,
+        t,
+        burning,
+        activity,
+        reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
+      ),
   )
-  ctx.save()
-  ctx.translate(0, -hop)
-  // Deer dips its muzzle, then looks up.
-  const dip = t - startled < 3 ? 0 : (1 - Math.cos(t * 1.2)) * 0.5
-  const coat = '#7e4545',
-    light = '#e09368'
-  box(right - 5, bank - 11, 15, 7, ink)
-  box(right - 4, bank - 11, 13, 5, coat)
-  box(right - 4, bank - 11, 12, 1, light)
-  for (const a of [-4, 0, 6, 9]) {
-    const tuck = hop > 3 ? 3 : 0
-    box(right + a, bank - 6, 1, 7 - tuck, ink)
-    if (tuck) box(right + a - 2, bank - tuck, 3, 1, ink)
-  }
-  box(right + 9, bank - 12, 2, 3, '#ffe6ad')
-  for (let i = 0; i <= 7; i++)
-    box(
-      right - 5 - i * (0.45 + dip * 0.52),
-      bank - 11 + i * (dip * 2.38 - 1),
-      4,
-      4,
-      coat,
-    )
-  const hx = right - 10 - dip * 4,
-    hy = bank - 19 + dip * 17
-  box(hx, hy, 6, 5, coat)
-  box(hx - 2, hy + 3, 4, 2, ink)
-  box(hx + 1, hy + 1, 1, 1, '#fff3bb')
-  box(hx + 4, hy - 2, 2, 3, light)
-  for (const d of [0, 4]) {
-    box(hx + d, hy - 6, 1, 6, ink)
-    box(hx + d - 2, hy - 5, 3, 1, ink)
-    box(hx + d - 2, hy - 7, 1, 2, ink)
-  }
-  ctx.restore()
+  highlight('deer', right, bank, (layer) => {
+    brush = layer
+    brush.translate(0, -hop)
+    // Deer dips its muzzle, then looks up.
+    const dip = t - startled < 3 ? 0 : (1 - Math.cos(t * 1.2)) * 0.5
+    const coat = '#7e4545',
+      light = '#e09368'
+    box(right - 5, bank - 11, 15, 7, ink)
+    box(right - 4, bank - 11, 13, 5, coat)
+    box(right - 4, bank - 11, 12, 1, light)
+    for (const a of [-4, 0, 6, 9]) {
+      const tuck = hop > 3 ? 3 : 0
+      box(right + a, bank - 6, 1, 7 - tuck, ink)
+      if (tuck) box(right + a - 2, bank - tuck, 3, 1, ink)
+    }
+    box(right + 9, bank - 12, 2, 3, '#ffe6ad')
+    for (let i = 0; i <= 7; i++)
+      box(
+        right - 5 - i * (0.45 + dip * 0.52),
+        bank - 11 + i * (dip * 2.38 - 1),
+        4,
+        4,
+        coat,
+      )
+    const hx = right - 10 - dip * 4,
+      hy = bank - 19 + dip * 17
+    box(hx, hy, 6, 5, coat)
+    box(hx - 2, hy + 3, 4, 2, ink)
+    box(hx + 1, hy + 1, 1, 1, '#fff3bb')
+    box(hx + 4, hy - 2, 2, 3, light)
+    for (const d of [0, 4]) {
+      box(hx + d, hy - 6, 1, 6, ink)
+      box(hx + d - 2, hy - 5, 3, 1, ink)
+      box(hx + d - 2, hy - 7, 1, 2, ink)
+    }
+  })
+  brush = ctx
   if (greeting < 2.5) {
     const heartY = bank - 45 - Math.round(greeting * 6)
     ctx.globalAlpha = Math.min(1, (2.5 - greeting) * 2)
@@ -314,9 +291,16 @@ function lake(t) {
   atmosphere(ctx, t, w, h, seasonNow)
 }
 function atmosphere(ctx, t, w, h, seasonNow) {
+  const fade = reduced.matches
+    ? 1
+    : Math.min(1, (performance.now() - weatherStart) / 1650)
+  if (fade < 1) paintWeather(ctx, t, w, h, seasonNow, previousWeather, 1 - fade)
+  paintWeather(ctx, t, w, h, seasonNow, currentWeather, fade)
+}
+function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
   const stage = Math.floor(t / 20) % 6
   const type =
-    weather.value === 'auto'
+    mode === 'auto'
       ? [
           'Clear',
           'Fog',
@@ -328,9 +312,8 @@ function atmosphere(ctx, t, w, h, seasonNow) {
       : weather.value
   ctx.save()
   const fade =
-    weather.value === 'auto'
-      ? Math.min(1, (t % 20) / 3, (20 - (t % 20)) / 3)
-      : 1
+    opacity *
+    (mode === 'auto' ? Math.min(1, (t % 20) / 3, (20 - (t % 20)) / 3) : 1)
   if (type === 'Fog' || type === 'Storm') {
     for (let k = 0; k < 5; k++) {
       ctx.save()
@@ -377,7 +360,7 @@ function atmosphere(ctx, t, w, h, seasonNow) {
     const x =
       (i * 73.3 + t * (rain && !particle ? -28 : 3) + Math.sin(t + i) * 4) % w
     const y = (i * 47.7 + t * fall) % h
-    ctx.globalAlpha = particle ? 0.7 : fade * 0.47
+    ctx.globalAlpha = particle ? opacity * 0.7 : fade * 0.47
     ctx.fillStyle = particle ? color : '#daecff'
     ctx.fillRect(
       Math.floor((x + w) % w),
@@ -390,6 +373,12 @@ function atmosphere(ctx, t, w, h, seasonNow) {
 }
 
 // The scenery and sprite sheets share the same 240 × 135 pixel grid.
+const coverColors = {
+  Spring: ['#ff8fb9', '#ffe0ed'],
+  Summer: ['#a6de72', '#e5ff9e'],
+  Autumn: ['#ee6332', '#ffbc51'],
+  Winter: ['#b6d5ff', '#edfaff'],
+}
 function prepareCover(cover) {
   const layer = document.createElement('canvas')
   layer.width = 240
@@ -437,8 +426,10 @@ function prepareCover(cover) {
     for (const x of [21, 34, 195, 210])
       for (let i = 0; i < 10; i++) ledges.push([x + i, 53])
   }
-  return (t, current) => {
-    brush.clearRect(0, 0, 240, 135)
+  const project = hearth ? 'hearth' : vortex ? 'vortex' : 'bender'
+  const artwork = scenery(240, 135, (brush, key) => {
+    const [current, theme] = key.split('/')
+    drawCardSeason(brush, project, current, theme === 'night')
     brush.fillStyle = {
       Spring: '#ff96ce19',
       Summer: '#ffe5780d',
@@ -447,12 +438,7 @@ function prepareCover(cover) {
     }[current]
     brush.fillRect(0, 0, 240, 135)
     const winter = current === 'Winter'
-    const colors = {
-      Spring: ['#ff8fb9', '#ffe0ed'],
-      Summer: ['#a6de72', '#e5ff9e'],
-      Autumn: ['#ee6332', '#ffbc51'],
-      Winter: ['#b6d5ff', '#edfaff'],
-    }[current]
+    const colors = coverColors[current]
     for (const [i, [x, y]] of ledges.entries()) {
       if (!winter && i % 7 !== 0) continue
       brush.fillStyle = colors[i % 3 === 0 ? 0 : 1]
@@ -463,6 +449,12 @@ function prepareCover(cover) {
         1 + (i % 5 === 0 ? 1 : 0),
       )
     }
+  })
+  return (t, current) => {
+    brush.clearRect(0, 0, 240, 135)
+    artwork(brush, current + '/' + (night ? 'night' : 'sunset'))
+    const winter = current === 'Winter'
+    const colors = coverColors[current]
     for (let i = 0; i < 15; i++) {
       const x = Math.floor((i * 67 + t * 6 + 4 * Math.sin(t + i)) % 240)
       const y = Math.floor((i * 39 + t * (5 + (i % 7))) % 135)

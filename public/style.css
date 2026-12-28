@@ -390,16 +390,7 @@ small {
 }
 .spot {
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 1px #fff5cf42;
-  transition: box-shadow 180ms;
   background: transparent;
-  border-radius: 50%;
-}
-.spot:hover,
-.spot:focus-visible {
-  box-shadow:
-    0 0 0 1px #fff5cfaa,
-    0 0 18px #ffd78c44;
 }
 #discovery {
   left: 6%;
@@ -475,17 +466,9 @@ dialog li.found {
       pointer;
   }
 }
-.spark {
+.tracer {
   position: fixed;
+  inset: 0;
   pointer-events: none;
-  z-index: 3;
-  animation: drift 0.48s ease-out forwards;
-  color: var(--accent);
-  font: 16px Jersey;
-}
-@keyframes drift {
-  to {
-    opacity: 0;
-    transform: translateY(14px) scale(0.2);
-  }
+  z-index: 5;
 }
