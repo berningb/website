@@ -368,3 +368,12 @@ small {
   margin-top: 20px;
   color: var(--muted);
 }
+
+.hearth .actions {
+  flex-wrap: wrap;
+}
+.hearth .download {
+  font-size: 16px;
+  padding: 0 12px;
+  gap: 8px;
+}
