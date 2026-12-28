@@ -478,6 +478,24 @@ dialog h2 {
 .journal-action:hover {
   background: var(--text);
 }
+.letter-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.letter-links a {
+  display: flex;
+  flex: 1 1 112px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.letter-links svg {
+  width: 22px;
+  height: 22px;
+}
 .signature {
   font: 32px Jersey;
   color: var(--accent);
