@@ -267,6 +267,11 @@ h3 {
 .cover {
   position: relative;
 }
+.cover canvas {
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
 .cover::after {
   content: '';
   position: absolute;
@@ -385,6 +390,8 @@ small {
 }
 .spot {
   transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px #fff5cf42;
+  transition: box-shadow 180ms;
   background: transparent;
   border-radius: 50%;
 }

@@ -6,7 +6,7 @@ const secrets = {
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
-  stars: ['Catch a shooting star', 'Meteor shower'],
+  stars: ['Wish on the brightest star', 'Meteor shower'],
   stag: ['Meet the deer by the lake', 'Forest friend'],
 }
 let found = new Set()
@@ -136,9 +136,23 @@ function drawStars(t, w, h) {
   const x = w * (0.78 - 0.36 * progress),
     y = h * (0.045 + 0.09 * progress)
   const active = age <= 3 && !reduced.matches
-  const sx = active ? x : w * 0.71,
-    sy = active ? y : h * 0.11
+  const sx = Math.round(w * 0.69)
+  const sy = Math.round(h * 0.1)
   spot('wish', sx, sy)
+  const pulse = (1 + Math.sin(t * 2.8)) / 2
+  ctx.save()
+  ctx.translate(sx, sy)
+  ctx.fillStyle = '#fff5c4'
+  ctx.globalAlpha = 0.65 + pulse * 0.35
+  ctx.fillRect(0, -1, 1, 3)
+  ctx.globalAlpha = 0.3 + pulse * 0.65
+  ctx.fillRect(-1, 0, 3, 1)
+  ctx.globalAlpha = pulse * 0.8
+  ctx.fillRect(0, -2, 1, 1)
+  ctx.fillRect(0, 2, 1, 1)
+  ctx.globalAlpha = pulse * 0.4
+  ctx.fillRect(-1, -1, 3, 3)
+  ctx.restore()
   function streak(x, y, length) {
     for (let i = 0; i < length; i++) {
       ctx.globalAlpha = 1 - i / length
@@ -151,10 +165,9 @@ function drawStars(t, w, h) {
       )
     }
     ctx.globalAlpha = 1
-    ctx.fillRect(Math.round(x) - 2, Math.round(y), 5, 1)
-    ctx.fillRect(Math.round(x), Math.round(y) - 2, 1, 5)
+    ctx.fillRect(Math.round(x), Math.round(y), 2, 2)
   }
-  streak(sx, sy, active ? 20 : 1)
+  if (active) streak(x, y, 20)
   const since = t - shower
   if (since < 5)
     for (let i = 0; i < 18; i++) {
@@ -192,11 +205,14 @@ function lake(t) {
     Summer: '#4b7963',
   }[seasonNow]
   for (let i = 0; i < w; i++) {
-    const rough = Math.round(0.45 * Math.sin(i * 0.49) + 0.55 * Math.sin(i * 0.23))
+    const rough = Math.round(
+      0.45 * Math.sin(i * 0.49) + 0.55 * Math.sin(i * 0.23),
+    )
     const left = i < x + 45
     if (!left && i < right - 32) continue
     const drop = left ? Math.max(0, i - x - 24) : Math.max(0, right - i - 8)
-    const edge = (left ? y : bank) + Math.round(drop * 0.63 + drop ** 2 * 0.06) + rough
+    const edge =
+      (left ? y : bank) + Math.round(drop * 0.63 + drop ** 2 * 0.06) + rough
     if (edge >= h) continue
     box(i, edge, 1, h - edge, ink)
     if ((left && i > x - 42) || (!left && i < right + 17)) {
@@ -231,9 +247,15 @@ function lake(t) {
   const age = t - began
   if (activity === 'fish' && age >= 7) unlock('fish')
   if (age > 10) activity = 'idle'
+  field('poe').hidden = activity === 'fish' && !reduced.matches && age < 10
   spot('poe', x - 24, y - 10)
   spot('fire', x, y - 7)
-  spot('deer', right, bank - 9)
+  const greeting = t - startled
+  const hop =
+    !reduced.matches && greeting < 0.65
+      ? Math.round(11 * Math.sin((Math.PI * greeting) / 0.65))
+      : 0
+  spot('deer', right - 2, bank - 11 - hop)
   drawCamp(
     ctx,
     x,
@@ -243,6 +265,8 @@ function lake(t) {
     activity,
     reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
   )
+  ctx.save()
+  ctx.translate(0, -hop)
   // Deer dips its muzzle, then looks up.
   const dip = t - startled < 3 ? 0 : (1 - Math.cos(t * 1.2)) * 0.5
   const coat = '#7e4545',
@@ -250,7 +274,11 @@ function lake(t) {
   box(right - 5, bank - 11, 15, 7, ink)
   box(right - 4, bank - 11, 13, 5, coat)
   box(right - 4, bank - 11, 12, 1, light)
-  for (const a of [-4, 0, 6, 9]) box(right + a, bank - 6, 1, 7, ink)
+  for (const a of [-4, 0, 6, 9]) {
+    const tuck = hop > 3 ? 3 : 0
+    box(right + a, bank - 6, 1, 7 - tuck, ink)
+    if (tuck) box(right + a - 2, bank - tuck, 3, 1, ink)
+  }
   box(right + 9, bank - 12, 2, 3, '#ffe6ad')
   for (let i = 0; i <= 7; i++)
     box(
@@ -271,35 +299,21 @@ function lake(t) {
     box(hx + d - 2, hy - 5, 3, 1, ink)
     box(hx + d - 2, hy - 7, 1, 2, ink)
   }
-  const jump = (t + 1) % 6
-  const pool = Math.round(w * 0.654),
-    surface = Math.round(h * 0.835)
-  if (jump < 1.2) {
-    const p = jump / 1.2
-    const fx = pool + p * 19 - 10,
-      fy = surface - 48 * p * (1 - p)
-    box(fx, fy, 6, 3, '#253152')
-    box(fx, fy, 5, 1, '#9fece2')
-    box(fx - 2, fy - 1, 2, 4, ink)
-  } else if (jump < 2.4) {
-    const spread = (jump - 1.2) * 9
-    box(pool + 9 - spread, surface, spread * 2, 1, '#fff9c9')
+  ctx.restore()
+  if (greeting < 2.5) {
+    const heartY = bank - 45 - Math.round(greeting * 6)
+    ctx.globalAlpha = Math.min(1, (2.5 - greeting) * 2)
+    const red = '#ff667d'
+    box(right - 6, heartY, 3, 2, red)
+    box(right - 2, heartY, 3, 2, red)
+    for (let i = 0; i < 4; i++)
+      box(right - 6 + i, heartY + 2 + i, 7 - i * 2, 1, red)
+    box(right - 5, heartY + 1, 1, 1, '#fff0d0')
+    ctx.globalAlpha = 1
   }
-  // A pair of birds glides down onto the lake, rests, and takes off.
-  for (let i = 0; i < 2; i++) {
-    const p = (t + i * 0.5) % 18
-    const air = Math.max(0, 5 - p, p - 12)
-    const bx = w * 0.55 + i * 10 + air * air * 2,
-      by = h * 0.79 - air * air * 3
-    const wing = air ? Math.round(Math.sin(t * 8)) : 0
-    box(bx, by, 5, 2, ink)
-    box(bx - 1, by - 1, 2, 2, ink)
-    if (air) box(bx + 2, by - 1 + wing, 4, 1, ink)
-    else box(bx - 2, by + 3, 9, 1, '#fff3c488')
-  }
-  atmosphere(t, w, h, seasonNow)
+  atmosphere(ctx, t, w, h, seasonNow)
 }
-function atmosphere(t, w, h, seasonNow) {
+function atmosphere(ctx, t, w, h, seasonNow) {
   const stage = Math.floor(t / 20) % 6
   const type =
     weather.value === 'auto'
@@ -373,4 +387,92 @@ function atmosphere(t, w, h, seasonNow) {
     )
   }
   ctx.restore()
+}
+
+// The scenery and sprite sheets share the same 240 × 135 pixel grid.
+function prepareCover(cover) {
+  const layer = document.createElement('canvas')
+  layer.width = 240
+  layer.height = 135
+  layer.setAttribute('aria-hidden', 'true')
+  cover.append(layer)
+  const brush = layer.getContext('2d')
+  const hearth = cover.closest('.hearth')
+  const vortex = cover.closest('.vortex')
+  const ledges = []
+  if (hearth) {
+    // Match the cottage roof ridges and slopes.
+    for (const [x, y, size] of [
+      [46, 42, 1],
+      [196, 52, 0.54],
+    ]) {
+      for (let i = 0; i < 32 * size; i++) ledges.push([x + i, y])
+      for (let i = 0; i < 34 * size; i++) {
+        ledges.push([x - 2 - Math.floor(i * 0.69), y + i])
+        ledges.push([x + 32 * size + Math.floor(i * 0.72), y + i])
+      }
+    }
+    for (let i = 0; i < 16; i++)
+      ledges.push([165 - i, 34 + i], [165 + i, 34 + i])
+  } else if (vortex) {
+    for (const [x, y] of [
+      [90, 58],
+      [150, 58],
+      [120, 71],
+      [30, 84],
+      [90, 84],
+      [150, 84],
+      [210, 84],
+      [60, 97],
+      [120, 97],
+      [180, 97],
+    ]) {
+      for (let i = -12; i <= 12; i++)
+        ledges.push([x + i, y - 11 + Math.max(0, Math.abs(i) - 9)])
+    }
+  } else {
+    for (let i = -76; i <= 76; i++) {
+      ledges.push([120 + i, 111 - Math.max(0, Math.abs(i) - 45) / 1.9])
+    }
+    for (const x of [21, 34, 195, 210])
+      for (let i = 0; i < 10; i++) ledges.push([x + i, 53])
+  }
+  return (t, current) => {
+    brush.clearRect(0, 0, 240, 135)
+    brush.fillStyle = {
+      Spring: '#ff96ce19',
+      Summer: '#ffe5780d',
+      Autumn: '#ff681c21',
+      Winter: '#94cbff1c',
+    }[current]
+    brush.fillRect(0, 0, 240, 135)
+    const winter = current === 'Winter'
+    const colors = {
+      Spring: ['#ff8fb9', '#ffe0ed'],
+      Summer: ['#a6de72', '#e5ff9e'],
+      Autumn: ['#ee6332', '#ffbc51'],
+      Winter: ['#b6d5ff', '#edfaff'],
+    }[current]
+    for (const [i, [x, y]] of ledges.entries()) {
+      if (!winter && i % 7 !== 0) continue
+      brush.fillStyle = colors[i % 3 === 0 ? 0 : 1]
+      brush.fillRect(
+        Math.round(x),
+        Math.round(y),
+        winter ? 1 : 2,
+        1 + (i % 5 === 0 ? 1 : 0),
+      )
+    }
+    for (let i = 0; i < 15; i++) {
+      const x = Math.floor((i * 67 + t * 6 + 4 * Math.sin(t + i)) % 240)
+      const y = Math.floor((i * 39 + t * (5 + (i % 7))) % 135)
+      brush.fillStyle = colors[i % 2]
+      brush.globalAlpha = 0.65 + 0.3 * Math.sin(t * 2 + i)
+      brush.fillRect(x, y, winter || current === 'Summer' ? 1 : 2, 1)
+      if (current === 'Autumn' || current === 'Spring')
+        brush.fillRect(x + 1, y + 1, 1, 1)
+    }
+    brush.globalAlpha = 1
+    atmosphere(brush, t, 240, 135, current)
+  }
 }

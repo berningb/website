@@ -289,22 +289,31 @@ function render(now) {
   lake(elapsed)
 }
 
+const coverLayers = new Map()
+const activeCovers = new Set()
+function paintCovers() {
+  const current = seasonName()
+  for (const cover of activeCovers) coverLayers.get(cover)(elapsed, current)
+}
 function tick(now) {
   frame = requestAnimationFrame(tick)
   const delta = now - last
-  if (phase === Number(night) && delta < 50) return
+  if ((!visible || phase === Number(night)) && delta < 50) return
   last = now
   elapsed += Math.min(delta, 100) / 1000
-  render(now)
+  if (visible) render(now)
+  paintCovers()
 }
 function resume() {
   cancelAnimationFrame(frame)
   last = performance.now()
-  if (visible && !reduced.matches) frame = requestAnimationFrame(tick)
+  if ((visible || activeCovers.size) && !reduced.matches)
+    frame = requestAnimationFrame(tick)
 }
 function rebuild() {
   sunsetScene = buildScene(false, ctx)
   nightScene = buildScene(true, moonContext)
+  paintCovers()
   render(performance.now())
 }
 toggle.onclick = () => {
@@ -324,6 +333,7 @@ toggle.onclick = () => {
 reduced.onchange = () => {
   origin = Number(night)
   render(performance.now())
+  paintCovers()
   resume()
 }
 new ResizeObserver(rebuild).observe(canvas)
@@ -338,8 +348,15 @@ const covers = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
       entry.target.classList.toggle('in-view', entry.intersectionRatio >= 0.25)
+      if (entry.isIntersecting) activeCovers.add(entry.target)
+      else activeCovers.delete(entry.target)
     }
+    paintCovers()
+    resume()
   },
-  { threshold: 0.25 },
+  { threshold: [0, 0.25] },
 )
-document.querySelectorAll('.cover').forEach((cover) => covers.observe(cover))
+document.querySelectorAll('.cover').forEach((cover) => {
+  coverLayers.set(cover, prepareCover(cover))
+  covers.observe(cover)
+})
