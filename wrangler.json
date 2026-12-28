@@ -1,1 +1,14 @@
-{"name":"poe-projects","compatibility_date":"2026-01-01","assets":{"directory":"./public"}}
+{
+  "name": "poe-projects",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/bender-arena.zip"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "PROJECTS", "class_name": "ProjectUpdates" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProjectUpdates"] }]
+}
