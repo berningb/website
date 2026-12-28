@@ -778,8 +778,11 @@ body {
   font: 28px/1 Jersey;
 }
 .stack svg { width: 32px; height: 32px; }
-@media (max-width: 520px) {
-  .stack { gap: 10px 14px; }
+@media (max-width: 1120px) {
+  .stack { display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 680px) {
+  .stack { grid-template-columns: auto 1fr; gap: 10px 14px; }
   .stack li { font-size: 21px; gap: 5px; }
   .stack svg { width: 23px; height: 23px; }
 }
