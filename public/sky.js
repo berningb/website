@@ -11,11 +11,11 @@ function syncTheme() {
 }
 syncTheme()
 
-function buildScene() {
+function buildScene(night, ctx) {
   const mobile = canvas.clientWidth <= 760
   const scale = mobile ? 2 : Math.max(2, Math.round(canvas.clientWidth / 540))
-  const w = (canvas.width = Math.round(canvas.clientWidth / scale))
-  const h = (canvas.height = Math.round(canvas.clientHeight / scale))
+  const w = (ctx.canvas.width = Math.round(canvas.clientWidth / scale))
+  const h = (ctx.canvas.height = Math.round(canvas.clientHeight / scale))
   const coast = Math.floor(h * 0.74)
   const sun = Math.round(w * 0.72)
   const cy = Math.round(h * (mobile ? 0.56 : 0.46))
@@ -120,7 +120,7 @@ function buildScene() {
     y: h * (0.78 + random() * 0.21),
     phase: random() * 20,
   }))
-  function sky(t) {
+  function sky(t, descent) {
     gradient(
       0,
       coast,
@@ -169,6 +169,12 @@ function buildScene() {
       }
     }
     ctx.globalAlpha = 1
+    ctx.save()
+    const drop = descent * (coast - cy + radius)
+    ctx.translate(
+      Math.round((night ? -1 : 1) * descent * radius * 0.42),
+      Math.round(drop),
+    )
     const glow = ctx.createRadialGradient(sun, cy, radius, sun, cy, radius * 2)
     glow.addColorStop(0, night ? '#bbfaff55' : '#ffb76399')
     glow.addColorStop(0.55, night ? '#bbfaff16' : '#ffb7632a')
@@ -198,6 +204,7 @@ function buildScene() {
         }
       }
     }
+    ctx.restore()
     for (const cloud of clouds) {
       const x = ((cloud.x + t * cloud.speed + w * 0.2) % (w * 1.2)) - w * 0.2
       rect(x, cloud.y, cloud.length, 1, night ? '#7773b277' : '#ffac8377')
@@ -220,8 +227,8 @@ function buildScene() {
       }
     }
   }
-  return function render(t) {
-    sky(t)
+  return function render(t, descent) {
+    sky(t, descent)
     gradient(
       coast,
       h,
@@ -229,14 +236,15 @@ function buildScene() {
         ? ['#898eda', '#272357', '#100e21']
         : ['#ff9878', '#8e467e', '#100e21'],
     )
+    const reflection = Math.round((night ? -1 : 1) * descent * radius * 0.42)
     for (const wave of ripples) {
       const drift = Math.sin(t * 1.6 + wave.y * 0.8 + wave.x * 0.04)
       rect(wave.x + drift * 3, coast + wave.y, wave.length, 1, '#21144544')
       const shine = 0.55 + 0.45 * Math.sin(t * 2.3 + wave.x + wave.y)
       rect(
-        sun + wave.spread + drift * 4,
+        sun + reflection + wave.spread + drift * 4,
         coast + wave.y,
-        wave.shine * shine,
+        wave.shine * shine * (1 - descent),
         1,
         night ? '#b2dff588' : '#ffdf8cbb',
       )
@@ -258,23 +266,41 @@ let visible = true
 let elapsed = 0
 let last = 0
 let frame
-let render
-let previous
-let transition = 0
+const moonLayer = document.createElement('canvas')
+const moonContext = moonLayer.getContext('2d')
+let sunsetScene
+let nightScene
+let phase = Number(night)
+let started = performance.now()
+let origin = phase
+const duration = 2200
+
+function render(now) {
+  const target = Number(night)
+  const travel = Math.max(0, now - started) / duration
+  phase =
+    reduced.matches || travel >= Math.abs(target - origin)
+      ? target
+      : origin + Math.sign(target - origin) * travel
+  // Each disc spends half the journey below the horizon.
+  const sunsetDrop = Math.min(1, phase * 2) ** 2
+  const moonDrop = Math.min(1, (1 - phase) * 2) ** 2
+  if (phase < 1) sunsetScene(elapsed, sunsetDrop)
+  if (phase > 0) {
+    nightScene(elapsed, moonDrop)
+    ctx.globalAlpha = phase * phase * (3 - 2 * phase)
+    ctx.drawImage(moonLayer, 0, 0)
+    ctx.globalAlpha = 1
+  }
+}
 
 function tick(now) {
   frame = requestAnimationFrame(tick)
   const delta = now - last
-  if (delta < 50) return
+  if (phase === Number(night) && delta < 50) return
   last = now
   elapsed += Math.min(delta, 100) / 1000
-  render(elapsed)
-  if (previous) {
-    ctx.globalAlpha = Math.max(0, 1 - (now - transition) / 800)
-    ctx.drawImage(previous, 0, 0)
-    if (!ctx.globalAlpha) previous = null
-    ctx.globalAlpha = 1
-  }
+  render(now)
 }
 function resume() {
   cancelAnimationFrame(frame)
@@ -282,15 +308,15 @@ function resume() {
   if (visible && !reduced.matches) frame = requestAnimationFrame(tick)
 }
 function rebuild() {
-  previous = null
-  render = buildScene()
-  render(elapsed)
+  sunsetScene = buildScene(false, ctx)
+  nightScene = buildScene(true, moonContext)
+  render(performance.now())
 }
 toggle.onclick = () => {
-  const snapshot = document.createElement('canvas')
-  snapshot.width = canvas.width
-  snapshot.height = canvas.height
-  snapshot.getContext('2d').drawImage(canvas, 0, 0)
+  const now = performance.now()
+  render(now)
+  started = now
+  origin = phase
   night = !night
   syncTheme()
   try {
@@ -298,15 +324,11 @@ toggle.onclick = () => {
   } catch {
     // Keep the toggle usable even if storage is unavailable.
   }
-  rebuild()
-  if (!reduced.matches) {
-    previous = snapshot
-    transition = performance.now()
-    ctx.drawImage(previous, 0, 0)
-  }
+  if (reduced.matches) render(started)
 }
 reduced.onchange = () => {
-  rebuild()
+  origin = Number(night)
+  render(performance.now())
   resume()
 }
 new ResizeObserver(rebuild).observe(canvas)
@@ -317,9 +339,12 @@ new IntersectionObserver(([entry]) => {
 rebuild()
 resume()
 
-const covers = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    entry.target.classList.toggle('in-view', entry.intersectionRatio >= 0.25)
-  }
-}, { threshold: 0.25 })
+const covers = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('in-view', entry.intersectionRatio >= 0.25)
+    }
+  },
+  { threshold: 0.25 },
+)
 document.querySelectorAll('.cover').forEach((cover) => covers.observe(cover))

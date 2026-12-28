@@ -219,10 +219,26 @@ h3 {
   background-image: url(/bender-strip.png);
   background-size: 100% 5600%;
 }
-.night .vortex .cover {
+.cover {
+  position: relative;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-size: inherit;
+  background-position: inherit;
+  background-repeat: no-repeat;
+  opacity: 0;
+}
+.night .cover::after {
+  opacity: 1;
+}
+.vortex .cover::after {
   background-image: url(/vortex-night.png);
 }
-.night .bender .cover {
+.bender .cover::after {
   background-image: url(/bender-night.png);
 }
 @keyframes frames {
@@ -237,6 +253,25 @@ h3 {
   --cycle: 2.8s steps(56, jump-none);
 }
 @media (prefers-reduced-motion: no-preference) {
+  html,
+  h1,
+  h3,
+  .project,
+  .project p,
+  small,
+  nav > *,
+  .actions a,
+  .cover::after {
+    transition-property:
+      color, background-color, text-shadow, box-shadow, opacity;
+    transition-duration: 2.2s;
+    transition-timing-function: ease-in-out;
+  }
+  .actions a:hover,
+  .actions a:focus-visible,
+  nav > :hover {
+    transition-duration: 150ms;
+  }
   @media (hover: hover) {
     .project:is(:hover, :focus-within) .cover {
       animation: frames var(--cycle) infinite;
