@@ -277,9 +277,27 @@ function lake(t) {
   if (activity === 'fish' && age >= 7) unlock('fish')
   if (age > 10) activity = 'idle'
   field('poe').hidden = activity === 'fish' && !reduced.matches && age < 10
-  spot('journal', diaryTreeX(w) + 13, y - 36)
-  field('journal').style.width = 1800 / w + '%'
-  field('journal').style.height = 1800 / h + '%'
+  const hollow = diaryTreeX(w)
+  spot('journal', hollow, y - 28)
+  const peek = isHighlighted('journal')
+  ctx.save()
+  ctx.translate(hollow, y - 22)
+  ctx.beginPath()
+  ctx.rect(-6, -15, 12, 16)
+  ctx.clip()
+  ctx.translate(0, peek ? -3 : 0)
+  ctx.shadowColor = '#ffcf77'
+  ctx.shadowBlur = peek ? 4 : 1
+  box(-4, -8, 8, 10, '#a43637')
+  ctx.shadowBlur = 0
+  box(-4, -8, 1, 10, '#67233a')
+  box(-3, -8, 1, 9, '#e9844b')
+  box(-3, -8, 7, 1, '#f4a35d')
+  box(0, -6, 1, 3, '#ffe097')
+  box(-1, -5, 3, 1, '#ffe097')
+  box(-3, -1, 7, 2, '#ffdfa3')
+  box(2, 0, 1, 3, '#d73f40')
+  ctx.restore()
   spot('pack', x - 54, y - 8)
   field('pack').style.width = 1800 / w + '%'
   field('pack').style.height = 2100 / h + '%'

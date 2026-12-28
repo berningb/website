@@ -753,20 +753,6 @@ body:has(#work[open]) #pack {
     margin-top: 10px;
   }
 }
-#journal {
-  padding: 0;
-  overflow: visible;
-  filter: drop-shadow(0 0 3px #ffda82);
-}
-#journal svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-#journal:is(:hover, :focus-visible) {
-  transform: translate(-50%, -55%) rotate(6deg);
-  filter: drop-shadow(0 0 7px #ffedac);
-}
 #diary {
   width: min(94vw, 770px);
   padding: 0;

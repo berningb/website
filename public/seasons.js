@@ -44,7 +44,7 @@ function campX(w) {
 }
 
 function diaryTreeX(w) {
-  return Math.max(4, campX(w) - 78)
+  return Math.max(13, campX(w) - 78)
 }
 function drawShore(brush, season, dark) {
   const { width: w, height: h } = brush.canvas
@@ -169,24 +169,37 @@ function drawShore(brush, season, dark) {
       }
     }
   }
-  // A low fork holds the diary just above the campsite.
+  // The hollow sits below the fork. Its lower rim hides the diary's spine.
   const tx = diaryTreeX(w)
-  const bark = dark ? '#261b37' : '#44263a'
-  const edge = dark ? '#564467' : '#91524a'
-  tree(tx, y - 33, 42, false)
-  box(tx - 4, y - 46, 8, 47, bark)
-  box(tx + 2, y - 45, 2, 44, edge)
-  for (let i = 0; i < 14; i++) {
-    box(tx - 2 + i, y - 31 - i, 4, 6, bark)
-    box(tx + 1 + i, y - 31 - i, 1, 4, edge)
-    box(tx - i, y - 36 - i, 3, 5, bark)
-    box(tx - i / 2, y - 6 + i / 2, i + 1, 2, bark)
+  const bark = dark ? '#33223e' : '#58313c'
+  const edge = dark ? '#694b62' : '#98534a'
+  const grain = dark ? '#21172e' : '#382037'
+  for (let i = 0; i < 17; i++) {
+    box(tx + i, y - 36 - i, 5, 7, bark)
+    box(tx + i + 4, y - 35 - i, 1, 4, edge)
+    box(tx - i, y - 38 - i, 4, 7, grain)
   }
-  box(tx + 2, y - 29, 20, 3, bark)
-  box(tx + 3, y - 29, 18, 1, winter ? light : edge)
-  box(tx + 21, y - 31, 2, 4, bark)
-  box(tx - 2, y - 21, 1, 11, edge)
-  box(tx, y - 26, 1, 6, edge)
+  tree(tx - 13, y - 45, 28, true)
+  tree(tx + 16, y - 47, 26, true)
+  tree(tx, y - 35, 49, false)
+  for (let i = 0; i <= 44; i++) {
+    const r =
+      7 + Math.max(0, 7 - i) + Math.round(3 * Math.sin((i * Math.PI) / 44))
+    box(tx - r, y - i, 2 * r, 1, grain)
+    box(tx - r + 3, y - i, 2 * r - 4, 1, bark)
+    box(tx + r - 3, y - i, 2, 1, edge)
+    if (i % 17 < 13) box(tx - r + 4, y - i, 1, 1, grain)
+  }
+  for (const dx of [-6, 0, 5]) {
+    box(tx + dx, y - 18, 1, 10 + dx, grain)
+    box(tx + dx + 1, y - 17, 1, 6, edge)
+  }
+  for (let row = -10; row <= 10; row++) {
+    const r = Math.round(8 * Math.sqrt(1 - (row / 10) ** 2))
+    box(tx - r - 1, y - 28 + row, 2 * r + 2, 1, row > 0 ? grain : edge)
+    box(tx - r, y - 28 + row, 2 * r, 1, row > 5 ? edge : grain)
+    if (r > 1 && row < 7) box(tx - r + 1, y - 28 + row, 2 * r - 2, 1, '#110e1e')
+  }
   if (w >= 300) tree(x - 104, y, 38, true)
   tree(Math.min(right + 34, w - 12), bank, w < 300 ? 34 : 52, true)
 }
