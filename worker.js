@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 
 const repositories = {
   "berningb/hearth": "hearth",
+  "berningb/fish-wars": "fish",
   "berningb/vortex-wars": "vortex",
 };
 const chunkSize = 512 * 1024;
@@ -127,7 +128,26 @@ export default {
       return new Response(null, { status: 204 });
     }
     if (path === "/api/projects") {
-      return Response.json(await projects.dates(), {
+      const dates = await projects.dates();
+      // Fish Wars has no push webhook yet. Cache its public metadata at the edge.
+      try {
+        const repo = await fetch(
+          "https://api.github.com/repos/berningb/fish-wars",
+          {
+            headers: { "User-Agent": "poe-projects" },
+            cf: { cacheEverything: true, cacheTtl: 600 },
+            signal: AbortSignal.timeout(2500),
+          },
+        );
+        if (repo.ok) {
+          const pushed = Date.parse((await repo.json()).pushed_at);
+          if (Number.isFinite(pushed))
+            dates.fish = Math.max(pushed, dates.fish || 0);
+        }
+      } catch {
+        // The embedded date remains available if GitHub is offline.
+      }
+      return Response.json(dates, {
         headers: { "Cache-Control": "no-store" },
       });
     }

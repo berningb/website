@@ -10,6 +10,14 @@
         '<path fill="#ffba62" d="M8 1h2v3h2v3h2v4h-2v3H6v-2H4V8h2V5h2z"/><path fill="#fff0a6" d="M8 4h2v3h2v3h-2v2H8v-2H6V8h2z"/>',
     },
     {
+      project: 'fish',
+      name: 'Pond pearl',
+      x: '69%',
+      y: '66%',
+      shape:
+        '<path fill="#9881bd" d="M5 2h6v2h2v2h1v5h-2v2H5v-1H3v-2H2V6h1V4h2z"/><path fill="#fae8ec" d="M5 3h5v1h2v5h-2v2H5V9H4V5h1z"/><path fill="white" d="M6 4h3v2H6z"/>',
+    },
+    {
       project: 'vortex',
       name: 'Star compass',
       x: '21%',

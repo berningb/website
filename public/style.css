@@ -207,6 +207,10 @@ img {
   background: url(/vortex-strip.png) top center / 100% 3200% no-repeat;
   image-rendering: pixelated;
 }
+.fish .cover {
+  background: #174557;
+  --cycle: 0s;
+}
 .bender .cover {
   background-image: url(/bender-strip.png);
   background-size: 100% 5600%;
@@ -646,7 +650,7 @@ body {
 .unpack {
   display: flex;
   align-items: center;
-  gap: clamp(5px, 2vw, 32px);
+  gap: clamp(32px, 4vw, 52px);
   height: var(--bar);
   position: sticky;
   top: 0;
@@ -732,7 +736,7 @@ body {
 @media (max-width: 760px) {
   .unpack {
     --bar: 82px;
-    gap: 5vw;
+    gap: 8vw;
   }
   .unpack [role='tablist'] {
     gap: 6vw;

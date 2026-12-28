@@ -16,7 +16,6 @@
   const clamp = (n) => Math.max(0, Math.min(1, n))
   const ease = (n) => n * n * (3 - 2 * n)
   let start, end, panels, distance, pinAt
-  let ticket = 0
   let settled = false
   const pose = (x, y, angle, scale) =>
     `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`
@@ -32,7 +31,6 @@
       }
     }
     for (const el of cards) el.style.transform = ''
-    ticket = Math.min(0.048, 36 / work.clientWidth)
     pinAt = work.getBoundingClientRect().top + scrollY
     start = center(pack)
     start.y += scrollY
@@ -45,6 +43,7 @@
     const duration = Math.min(310, innerHeight * 0.38, work.offsetTop * 0.35)
     panels = cards.map((el) => {
       const point = center(el)
+      point.height = el.offsetHeight
       point.y += scrollY - pinAt
       const entry = point.y - el.offsetHeight / 2 + pinAt - innerHeight
       const from = Math.max(previous, entry - 60)
@@ -115,20 +114,50 @@
       const panel = panels[i]
       const scrollAmount = amountAt(panel, y)
       const t = scrollAmount * (reveal[i] ?? 1)
-      // Keep the panel small until it clears the backpack and tabs.
-      const exit = clamp(t / 0.17)
-      const unfold = clamp((t - 0.17) / 0.83)
-      const lip = end.y * 2 + Math.max(0, y - pinAt) + 15
-      const x = (mouth - panel.x) * (1 - unfold)
-      const top =
-        (opening + (lip - opening) * exit - panel.y) *
-        (1 - unfold * (2 - scrollAmount))
-      const width = ticket * exit + (scrollAmount - ticket) * unfold
+      // Pull the miniature straight out through the top seam. Limit its
+      // apex when the tab bar is pinned against the top of the viewport.
+      const lift = clamp(t / 0.13)
+      const arc = clamp((t - 0.13) / 0.31)
+      // Later cards follow the outside edge so they never cover a project
+      // someone is reading while they scroll.
+      const gutter = panel.x - panel.width / 2
+      const alongEdge = i > 0
+      const glide = alongEdge ? ease(clamp((t - 0.44) / 0.22)) : 0
+      const unfold = alongEdge
+        ? clamp((t - 0.66) / 0.34)
+        : clamp((t - 0.44) / 0.56)
+      const miniature = Math.min(
+        (end.width * 0.48) / panel.width,
+        24 / panel.height,
+        alongEdge ? (gutter * 0.8) / panel.width : Infinity,
+      )
+      const h = miniature * panel.height
+      const room = opening + pinAt - y - h / 2 - 4
+      const rise = Math.min(end.width * 0.92, Math.max(h / 2, room))
+      const lip = end.y * 2 + Math.max(0, y - pinAt) + h / 2 + 5
+      const launch = opening - h * 0.55 * lift
+      const apex = opening - rise
+      const peak = 0.34
+      const arcY =
+        arc < peak
+          ? apex + (launch - apex) * (1 - arc / peak) ** 2
+          : apex + (lip - apex) * ((arc - peak) / (1 - peak)) ** 2
+      const targetX = alongEdge ? gutter / 2 : mouth + end.width * 0.81
+      const arcX = mouth + (targetX - mouth) * ease(arc)
+      const x = (arcX - panel.x) * (1 - unfold)
+      const slotTop = panel.y - panel.height / 2 + h / 2
+      const top = (arcY + (slotTop - arcY) * glide - panel.y) * (1 - unfold)
+      const width = miniature * lift + (1 - miniature) * unfold
+      const tilt =
+        (1 - unfold) *
+        (Math.sin(arc * Math.PI) * (alongEdge ? -16 : 16) - 4 * arc)
       card.classList.toggle('unpacking', t > 0 && t < 1)
-      card.style.opacity = clamp(t * 16)
+      card.style.opacity = clamp(t * 42)
       card.style.pointerEvents = t < 0.9 ? 'none' : ''
-      card.style.transform =
-        t === 1 ? '' : pose(x, top, (1 - t) * (i % 2 ? 4 : -4), width)
+      card.style.transform = t === 1 ? '' : pose(x, top, tilt, width)
+      if (t > 0 && t < 0.13)
+        card.style.clipPath = 'inset(0 0 ' + (1 - lift) * 50 + '% 0)'
+      else card.style.clipPath = ''
     })
   }
   const watch = new ResizeObserver(measure)
@@ -161,7 +190,7 @@
       })
     if (unpack) visible.reverse()
     const flapTime = 160 * (1 - initialLid)
-    const cardTime = unpack ? 245 : 210
+    const cardTime = unpack ? 340 : 300
     const interval = cardTime + 44
     const flight = Math.max(0, visible.length * interval - 44)
     const total = flight + flapTime

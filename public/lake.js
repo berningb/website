@@ -3,7 +3,7 @@ const field = (id) => document.getElementById(id)
 const weather = field('weather')
 const season = field('season')
 const secrets = {
-  treasure: ['Search all three projects', 'Treasure hunter'],
+  treasure: ['Search all four projects', 'Treasure hunter'],
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
@@ -486,6 +486,21 @@ function prepareCover(cover) {
   layer.setAttribute('aria-hidden', 'true')
   cover.append(layer)
   const brush = layer.getContext('2d')
+  if (cover.closest('.fish')) {
+    const touch = matchMedia('(hover: none), (pointer: coarse)')
+    let elapsed = 0
+    let previous = 0
+    return (t, current) => {
+      const playing = touch.matches
+        ? cover.classList.contains('in-view')
+        : cover.closest('.project').matches(':hover,:focus-within')
+      if (playing && !reduced.matches)
+        elapsed += Math.max(0, Math.min(0.1, t - previous))
+      previous = t
+      paintFishCover(brush, elapsed, phase, current)
+      atmosphere(brush, t, 240, 135, current)
+    }
+  }
   const hearth = cover.closest('.hearth')
   const vortex = cover.closest('.vortex')
   const ledges = []
