@@ -22,28 +22,12 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
     paintProps(campBrush(ctx, x - 35, y + 1), t, handsAt(0.45, t))
     ctx.restore()
   }
-  highlight('pack', x - 53, y - 8, (brush) => {
-    brush.translate(x - 63, y - 17)
-    const colors = {
-      '#': '#171222',
-      s: '#482333',
-      b: '#74323a',
-      r: '#b04a39',
-      o: lit ? '#ff9750' : '#eb7949',
-      h: '#ffc174',
-      g: '#ffdc80',
-      t: '#2c616b',
-      m: '#479c94',
-      l: lit ? '#bdfbc5' : '#89dace',
-    }
-    packRows.forEach((row, j) => {
-      for (let i = 0; i < row.length; i++) {
-        if (!colors[row[i]]) continue
-        brush.fillStyle = colors[row[i]]
-        brush.fillRect(i + Math.round((9 - j) / 5), j, 1, 1)
-      }
+  if (window.scrollY <= 0 || reduced.matches) {
+    highlight('pack', x - 53, y - 8, (brush) => {
+      brush.translate(x - 63, y - 17)
+      paintPack(brush, lit)
     })
-  })
+  }
   const drawFire = () =>
     highlight('fire', x, y, (brush) => drawLogs(brush, x, y, t, lit))
   const crossing =
@@ -78,6 +62,28 @@ const packRows = [
   '.#sb#bbbbbbb#s#.....',
   '..############......',
 ]
+
+function paintPack(brush, lit) {
+  const colors = {
+    '#': '#171222',
+    s: '#482333',
+    b: '#74323a',
+    r: '#b04a39',
+    o: lit ? '#ff9750' : '#eb7949',
+    h: '#ffc174',
+    g: '#ffdc80',
+    t: '#2c616b',
+    m: '#479c94',
+    l: lit ? '#bdfbc5' : '#89dace',
+  }
+  packRows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      if (!colors[row[i]]) continue
+      brush.fillStyle = colors[row[i]]
+      brush.fillRect(i + Math.round((9 - j) / 5), j, 1, 1)
+    }
+  })
+}
 
 function drawSeat(ctx, x, y, lit) {
   ctx.save()
