@@ -43,6 +43,9 @@ function campX(w) {
   return Math.max(63, Math.round(w * 0.34))
 }
 
+function diaryTreeX(w) {
+  return Math.max(4, campX(w) - 78)
+}
 function drawShore(brush, season, dark) {
   const { width: w, height: h } = brush.canvas
   const x = campX(w),
@@ -166,7 +169,24 @@ function drawShore(brush, season, dark) {
       }
     }
   }
-  tree(x - 68, y, w < 300 ? 37 : 48, false)
+  // A low fork holds the diary just above the campsite.
+  const tx = diaryTreeX(w)
+  const bark = dark ? '#261b37' : '#44263a'
+  const edge = dark ? '#564467' : '#91524a'
+  tree(tx, y - 33, 42, false)
+  box(tx - 4, y - 46, 8, 47, bark)
+  box(tx + 2, y - 45, 2, 44, edge)
+  for (let i = 0; i < 14; i++) {
+    box(tx - 2 + i, y - 31 - i, 4, 6, bark)
+    box(tx + 1 + i, y - 31 - i, 1, 4, edge)
+    box(tx - i, y - 36 - i, 3, 5, bark)
+    box(tx - i / 2, y - 6 + i / 2, i + 1, 2, bark)
+  }
+  box(tx + 2, y - 29, 20, 3, bark)
+  box(tx + 3, y - 29, 18, 1, winter ? light : edge)
+  box(tx + 21, y - 31, 2, 4, bark)
+  box(tx - 2, y - 21, 1, 11, edge)
+  box(tx, y - 26, 1, 6, edge)
   if (w >= 300) tree(x - 104, y, 38, true)
   tree(Math.min(right + 34, w - 12), bank, w < 300 ? 34 : 52, true)
 }

@@ -1,4 +1,4 @@
-const journal = document.querySelector('dialog')
+const journal = document.getElementById('diary')
 const field = (id) => document.getElementById(id)
 const weather = field('weather')
 const season = field('season')
@@ -58,11 +58,18 @@ function refreshJournal() {
     }),
   )
 }
+field('climate').onclick = () => field('settings').showModal()
 field('journal').onclick = () => {
+  const portrait = field('portrait').getContext('2d')
+  portrait.clearRect(0, 0, 40, 36)
+  portrait.save()
+  drawPoe(portrait, 42, 30, 1, false, 'wave', 0.65)
+  portrait.restore()
+  journal.scrollTop = 0
   refreshJournal()
   journal.showModal()
 }
-for (const panel of [journal, field('letter')])
+for (const panel of [journal, field('settings'), field('letter')])
   panel.onclick = (e) => {
     if (e.target === panel) {
       const box = panel.getBoundingClientRect()
@@ -270,6 +277,9 @@ function lake(t) {
   if (activity === 'fish' && age >= 7) unlock('fish')
   if (age > 10) activity = 'idle'
   field('poe').hidden = activity === 'fish' && !reduced.matches && age < 10
+  spot('journal', diaryTreeX(w) + 13, y - 36)
+  field('journal').style.width = 1800 / w + '%'
+  field('journal').style.height = 1800 / h + '%'
   spot('pack', x - 54, y - 8)
   field('pack').style.width = 1800 / w + '%'
   field('pack').style.height = 2100 / h + '%'
@@ -542,38 +552,59 @@ function drawBottle(t, w, h) {
   const left = Math.max(campX(w) + 43, w * 0.505)
   const right = Math.max(left + 5, w * 0.655)
   const x = Math.round(left + (right - left) * (0.5 + 0.5 * Math.sin(t * 0.19)))
-  const y = Math.round(h * 0.92 + Math.sin(t * 2) * 1.5)
-  spot('bottle', x, y - 4)
-  ctx.fillStyle = '#ffedbf88'
-  ctx.fillRect(x - 10, y, 18, 1)
-  ctx.fillRect(x - 4 + Math.round(2 * Math.sin(t * 2)), y + 2, 9, 1)
-  highlight('bottle', x, y, (brush) => {
-    const colors = {
-      k: '#27203f',
-      c: '#b95e39',
-      g: '#58c3bd',
-      w: '#e2fff8',
-      p: '#ffdc95',
-      s: '#286582',
+  // Match the lake's wave speed. The glass dips into the surface as it rolls.
+  const surface = Math.round(h * 0.85)
+  const swell = Math.sin(
+    t * 1.6 + (surface - Math.floor(h * 0.74)) * 0.8 + x * 0.04,
+  )
+  const y = surface + Math.round(swell * 1.4)
+  spot('bottle', x, y - 3)
+  const hot = isHighlighted('bottle')
+  const colors = {
+    k: '#29203f',
+    c: '#c47754',
+    g: '#69c7ba',
+    w: '#ecfff8',
+    p: '#ffdfab',
+    s: '#34677c',
+    r: '#b97856',
+  }
+  const rows = [
+    '          kk ',
+    '         kcck',
+    '        kwgk ',
+    '    kkkkwsk  ',
+    '   kwggggk   ',
+    '  kwgpppsk   ',
+    ' kwgprpgsk   ',
+    ' kgpprgsk    ',
+    ' kggggsk     ',
+    '  ksssk      ',
+  ]
+  ctx.save()
+  if (hot) {
+    ctx.shadowBlur = 4
+    ctx.shadowColor = '#ffeac2'
+  }
+  for (const [j, row] of rows.entries()) {
+    for (let i = 0; i < row.length; i++) {
+      const color = colors[row[i]]
+      if (!color) continue
+      const depth =
+        j - 7 + Math.round((i - 5) * Math.cos(t * 1.6) * 0.15 + 0.6 * swell)
+      ctx.fillStyle = color
+      ctx.globalAlpha = depth < 0 ? 1 : depth === 0 ? 0.57 : 0.18
+      ctx.fillRect(x + i - 6, y + depth, 1, 1)
+      if (depth < 0 && depth > -6) {
+        ctx.globalAlpha = 0.14 * (1 + depth / 6)
+        ctx.fillRect(
+          x + i - 6 + Math.round(Math.sin(t * 2 + depth) * 1.6),
+          y + 1 - depth,
+          1,
+          1,
+        )
+      }
     }
-    const rows = [
-      '         kk ',
-      '        kcck',
-      '       kwgk ',
-      '   kkkkkgs  ',
-      '  kwggggsk  ',
-      ' kwgppppsk  ',
-      ' kwppppgsk  ',
-      ' kgpppgsk   ',
-      '  kggssk    ',
-      '   kkkk     ',
-    ]
-    rows.forEach((row, j) => {
-      for (let i = 0; i < row.length; i++)
-        if (colors[row[i]]) {
-          brush.fillStyle = colors[row[i]]
-          brush.fillRect(x - 6 + i, y - 10 + j, 1, 1)
-        }
-    })
-  })
+  }
+  ctx.restore()
 }
