@@ -19,13 +19,60 @@ h2{font-size:clamp(36px,4vw,64px);letter-spacing:-.06em;margin:0 0 16px}
 .play:hover{background:white;color:black}
 footer{color:#aaa;font-size:14px}
 @media(max-width:850px){article{display:block}img{height:auto}nav{font-size:15px}}
-</style>
+body{background:#f4efdf;color:#201f1b;width:91%}
+nav,article{border-color:#201f1b}
+b i,small,a:hover{color:#c32d14}
+header{position:relative;isolation:isolate;padding:6vw 0}
+canvas{position:absolute;right:0;top:50%;transform:translateY(-50%);width:54%;z-index:-1}
+h1{font:normal 14vw/.78 Georgia;letter-spacing:-.09em;margin:0}
+em{padding-left:5vw}
+header p{margin-top:3vw;font-size:1.5vw;color:inherit}
+small{margin:0;border-bottom:2px solid;padding-bottom:12px}
+article{background:none;border-radius:0;grid-template-columns:50% auto}
+section{padding:3vw}
+h2{font:normal 5vw Georgia;letter-spacing:-.07em}
+p,footer{color:#49463e}
+.play{background:#c32d14;color:white;border-radius:0}
+@media(max-width:850px){
+header{padding:40px 0 0}
+h1{font-size:22vw}
+header p{font-size:17px;margin-top:24px}
+canvas{position:static;transform:none;width:100%;display:block}
+section{padding:22px 0}
+h2{font-size:12vw}
+}</style>
 <nav><b><i>✳</i> Brandon Berning</b><a href="https://github.com/berningb">GitHub ↗</a></nav>
-<header><h1>Brandon Berning<span style="color:#cefa72">.</span></h1>
-<p>I build games and interactive projects for the web.</p></header>
+<header><h1>Brandon<br><em>Berning</em></h1>
+<p>I build games and interactive projects for the web.</p><canvas width="1400" height="1400" aria-hidden="true"></canvas>
+<script>
+const canvas=document.querySelector('canvas')
+const ink=canvas.getContext('2d')
+function draw(phase){
+  ink.clearRect(0,0,1400,1400)
+  for(let arm=0;arm<82;arm++){
+    ink.fillStyle=arm%13<3?'#201f1b':'#e94320'
+    for(let step=0;step<74;step++){
+      const t=step/74
+      const angle=arm*Math.PI/41+2.8*t+phase*t
+      const radius=65+560*t+46*Math.sin(angle*3+4*t)
+      const x=700+radius*Math.cos(angle)
+      const y=700+.72*radius*Math.sin(angle)-.32*(x-700)
+      ink.beginPath()
+      ink.arc(x,y,1+10*Math.sin(Math.PI*t)**.7,0,2*Math.PI)
+      ink.fill()
+    }
+  }
+}
+draw(0)
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  canvas.onpointermove=event=>draw(event.offsetX/canvas.clientWidth-.5)
+  canvas.onpointerleave=()=>draw(0)
+}
+</script></header>
 <main><small>SELECTED PROJECTS</small>
 <article><img src="/og.jpg" alt="Vortex Wars game artwork">
 <section><h2>Vortex Wars</h2><p>A turn-based strategy game. Choose your commander, capture territory one hex at a time, or build your own battlefield in Map Workshop.</p>
 <a class="play" href="https://vortex-wars.fiish.workers.dev/">Play game ↗</a>
 <a href="https://github.com/berningb/vortex-wars">Source ↗</a></section></article></main>
 <footer>© Brandon Berning<a href="https://github.com/berningb?tab=repositories">All repositories ↗</a></footer></html>
+
