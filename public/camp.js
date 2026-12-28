@@ -2,9 +2,25 @@
 function drawCamp(ctx, x, y, t, lit, action, age) {
   ctx.save()
   ctx.translate(x, y)
+  if (lit) {
+    const halo = ctx.createRadialGradient(0, -6, 1, 0, -6, 56)
+    halo.addColorStop(0, '#ff963ae6')
+    halo.addColorStop(0.34, '#ff762c61')
+    halo.addColorStop(1, '#ff561600')
+    ctx.globalAlpha = 0.92 + 0.06 * Math.sin(t * 8) + 0.02 * Math.sin(t * 17)
+    ctx.fillStyle = halo
+    ctx.fillRect(-56, -62, 112, 112)
+    ctx.globalAlpha = 1
+  }
+  ctx.restore()
+  highlight('fire', x, y, (brush) => drawLogs(brush, x, y, t, lit))
+  highlight('poe', x, y, (brush) => drawPoe(brush, x, y, t, lit, action, age))
+}
+
+function campBrush(ctx, x, y) {
+  ctx.translate(x, y)
   const ink = '#100e21'
   const gold = '#ffcf72'
-  const firelight = 0.92 + 0.06 * Math.sin(t * 8) + 0.02 * Math.sin(t * 17)
   function box(x, y, w, h, color) {
     ctx.fillStyle = color
     ctx.fillRect(Math.round(x), Math.round(y), w, h)
@@ -21,15 +37,11 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
       )
     }
   }
-  if (lit) {
-    const halo = ctx.createRadialGradient(0, -6, 1, 0, -6, 56)
-    halo.addColorStop(0, '#ff963ae6')
-    halo.addColorStop(0.34, '#ff762c61')
-    halo.addColorStop(1, '#ff561600')
-    ctx.globalAlpha = firelight
-    box(-56, -62, 112, 112, halo)
-    ctx.globalAlpha = 1
-  }
+  return { box, line, ink, gold }
+}
+
+function drawLogs(ctx, x, y, t, lit) {
+  const { box, ink, gold } = campBrush(ctx, x, y)
   box(-9, -1, 18, 2, ink)
   for (const side of [-1, 1]) {
     for (let i = -6; i <= 6; i++) {
@@ -57,7 +69,10 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
     }
     ctx.globalAlpha = 1
   }
+}
 
+function drawPoe(ctx, x, y, t, lit, action, age) {
+  const { box, line, ink, gold } = campBrush(ctx, x, y)
   // Keep the same foot positions at each end of the walk.
   const fishing = action === 'fish'
   const travel = fishing ? Math.max(0, Math.min(age, 10 - age)) : 0
@@ -170,6 +185,5 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
   } else {
     arm(6 - 2 * step, -4)
   }
-  ctx.restore()
   ctx.restore()
 }

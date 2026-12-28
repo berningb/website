@@ -1,0 +1,125 @@
+;(() => {
+  const storageKey = 'poe-hidden-keepsakes'
+  const keepsakes = [
+    {
+      project: 'hearth',
+      name: 'Ember shard',
+      x: '76%',
+      y: '77%',
+      shape:
+        '<path fill="#ffba62" d="M8 1h2v3h2v3h2v4h-2v3H6v-2H4V8h2V5h2z"/><path fill="#fff0a6" d="M8 4h2v3h2v3h-2v2H8v-2H6V8h2z"/>',
+    },
+    {
+      project: 'vortex',
+      name: 'Star compass',
+      x: '21%',
+      y: '25%',
+      shape:
+        '<path fill="#f2d27a" d="M8 0h2v6h2v2h4v2h-4v2h-2v4H8v-4H6v-2H2V8h4V6h2z"/><path fill="#fff6ce" d="M8 3h2v4h2v2H8z"/>',
+    },
+    {
+      project: 'bender',
+      name: 'River glass',
+      x: '79%',
+      y: '78%',
+      shape:
+        '<path fill="#8ddfe6" d="M8 0h2v2h2v2h2v3h2v4h-2v3h-2v2H6v-2H4v-3H2V7h2V4h2V2h2z"/><path fill="#d9fff1" d="M8 3h2v3h2v3h-2v3H8V9H6V6h2z"/>',
+    },
+  ]
+
+  let found = new Set()
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]')
+    if (Array.isArray(saved))
+      found = new Set(
+        saved.filter((key) => keepsakes.some((item) => item.project === key)),
+      )
+  } catch {
+    // Keep the collection usable when storage is unavailable.
+  }
+
+  const style = document.createElement('style')
+  style.textContent = `
+    .keepsake {
+      position:absolute; z-index:3; left:var(--keepsake-x); top:var(--keepsake-y);
+      display:grid; place-items:center; width:44px; height:44px; padding:0;
+      background:transparent; translate:-50% -50%; color:var(--accent);
+      transition:opacity .2s ease, transform .2s ease;
+      animation: keepsake-wink 3.6s ease-in-out infinite;
+    }
+    .keepsake svg { width:17px; height:17px; image-rendering:pixelated; filter:drop-shadow(0 0 3px currentColor); }
+    .keepsake:hover, .keepsake:focus-visible, .keepsake[aria-pressed="true"] {
+      opacity:1; transform:scale(1.12);
+      filter:drop-shadow(0 0 5px #fff4bf);
+    }
+    .keepsake:focus-visible {outline:2px solid var(--text)}
+    .keepsake[aria-pressed="true"] { animation:none; opacity:.36; transform:scale(.78); }
+    #treasures { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.5; }
+    #treasures strong { color:var(--accent); font-variant-numeric:tabular-nums; }
+    @keyframes keepsake-wink { 0%,100% { opacity:.54; } 50% { opacity:.88; } }
+    @media (prefers-reduced-motion:reduce) { .keepsake { animation:none; transition:none; } }
+  `
+  document.head.append(style)
+
+  const progress = document.getElementById('treasures')
+  progress.setAttribute('aria-live', 'polite')
+  function updateProgress() {
+    progress.innerHTML =
+      '<strong>' +
+      found.size +
+      ' of ' +
+      keepsakes.length +
+      '</strong> keepsakes found. Look closely at each moving scene.'
+  }
+
+  for (const item of keepsakes) {
+    const cover = document.querySelector('.project.' + item.project + ' .cover')
+    if (!cover) continue
+    const button = document.createElement('button')
+    button.className = 'keepsake'
+    button.type = 'button'
+    button.style.setProperty('--keepsake-x', item.x)
+    button.style.setProperty('--keepsake-y', item.y)
+    button.setAttribute('aria-pressed', String(found.has(item.project)))
+    button.setAttribute(
+      'aria-label',
+      found.has(item.project)
+        ? item.name + ', collected'
+        : 'Find hidden keepsake in ' + item.project,
+    )
+    button.title = found.has(item.project)
+      ? item.name + ' — collected'
+      : 'A hidden keepsake'
+    button.innerHTML =
+      '<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">' +
+      item.shape +
+      '</svg>'
+    if (found.has(item.project)) cover.classList.add('keepsake-found')
+    button.addEventListener('click', () => {
+      if (found.has(item.project)) return
+      found.add(item.project)
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...found]))
+      } catch {
+        // The current page still keeps the find for this visit.
+      }
+      button.setAttribute('aria-pressed', 'true')
+      button.setAttribute('aria-label', item.name + ', collected')
+      button.title = item.name + ' — collected'
+      cover.classList.add('keepsake-found')
+      updateProgress()
+      if (found.size === keepsakes.length) unlock('treasure')
+      else {
+        const output = document.querySelector('#discovery')
+        if (output) {
+          output.textContent = '✦ ' + item.name + ' found'
+          clearTimeout(notice)
+          notice = setTimeout(() => (output.textContent = ''), 3400)
+        }
+      }
+    })
+    cover.setAttribute('role', 'group')
+    cover.append(button)
+  }
+  updateProgress()
+})()

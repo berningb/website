@@ -14,13 +14,17 @@
         // Storage can be blocked by browser privacy settings.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=seasons2" />
+    <link rel="stylesheet" href="style.css?v=journal3" />
     <script src="/projects.js" defer></script>
-    <script src="camp.js" defer></script>
+    <script src="camp.js?v=journal3" defer></script>
     <script src="seasons.js" defer></script>
     <script src="card-seasons.js" defer></script>
-    <script src="lake.js?v=seasons2" defer></script>
-    <script src="sky.js?v=seasons2" defer></script>
+    <script src="lake.js?v=journal3" defer></script>
+    <script src="visitors.js" defer></script>
+    <script src="ambience.js" defer></script>
+    <script src="constellations.js" defer></script>
+    <script src="sky.js?v=journal3" defer></script>
+    <script src="collectibles.js" defer></script>
     <script src="tracer.js" defer></script>
   </head>
   <body>
@@ -99,6 +103,7 @@
       <button class="spot" id="fire" aria-label="Light campfire" title="Light campfire"></button>
       <button class="spot" id="wish" aria-label="Wish on the bright star" title="Make a wish"></button>
       <button class="spot" id="deer" aria-label="Greet the deer" title="Greet the deer"></button>
+      <button class="spot" id="bottle" aria-label="Open message in a bottle" title="Message in a bottle" aria-haspopup="dialog"></button>
       <output id="discovery" aria-live="polite"></output>
       <dialog aria-labelledby="journal-title">
         <form method="dialog"><button aria-label="Close journal">×</button></form>
@@ -109,8 +114,19 @@
         <label>Weather<select id="weather">
           <option value="auto">Changing</option><option>Clear</option><option>Rain</option><option>Fog</option><option>Snow</option><option>Storm</option>
         </select></label>
-        <h3>Discoveries</h3>
+        <label>Lake sounds<input type="checkbox" id="sounds" role="switch"></label>
+        <button id="starmap" class="journal-action" aria-haspopup="dialog">✦ Connect the stars</button>
+        <h3>Discoveries <span id="count"></span></h3>
+        <p id="cabin"></p>
+        <div id="treasures"></div>
         <ul></ul>
+      </dialog>
+      <dialog id="letter" aria-labelledby="letter-title">
+        <form method="dialog"><button aria-label="Close message">×</button></form>
+        <h2 id="letter-title">Lake mail</h2>
+        <p>Found my bottle? Tell me what you’re playing or leave a note about one of my projects.</p>
+        <p class="signature">— Poe</p>
+        <a class="journal-action" href="https://github.com/berningb/website/issues/new?title=Hello%20Poe" target="_blank" rel="noopener">Write a public note on GitHub ↗</a>
       </dialog>
     </header>
     <main id="work">

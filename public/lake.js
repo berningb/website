@@ -3,6 +3,8 @@ const field = (id) => document.getElementById(id)
 const weather = field('weather')
 const season = field('season')
 const secrets = {
+  constellation: ['Connect the stars', 'Stargazer'],
+  treasure: ['Search all three projects', 'Treasure hunter'],
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
@@ -34,11 +36,17 @@ function unlock(key) {
   if (found.has(key)) return
   found.add(key)
   saveField('discoveries', JSON.stringify([...found]))
+  refreshJournal()
   field('discovery').textContent = '✦ ' + secrets[key][1]
   clearTimeout(notice)
   notice = setTimeout(() => (field('discovery').textContent = ''), 3400)
 }
-field('journal').onclick = () => {
+function refreshJournal() {
+  field('count').textContent = found.size + ' / ' + Object.keys(secrets).length
+  field('cabin').textContent =
+    found.size >= 6
+      ? 'Your lakeside cabin is complete.'
+      : 'Each pair of discoveries adds to your cabin.'
   journal.querySelector('ul').replaceChildren(
     ...Object.entries(secrets).map(([key, labels]) => {
       const item = document.createElement('li')
@@ -47,20 +55,24 @@ field('journal').onclick = () => {
       return item
     }),
   )
+}
+field('journal').onclick = () => {
+  refreshJournal()
   journal.showModal()
 }
-journal.onclick = (e) => {
-  if (e.target === journal) {
-    const box = journal.getBoundingClientRect()
-    if (
-      e.clientX < box.left ||
-      e.clientX > box.right ||
-      e.clientY < box.top ||
-      e.clientY > box.bottom
-    )
-      journal.close()
+for (const panel of [journal, field('letter')])
+  panel.onclick = (e) => {
+    if (e.target === panel) {
+      const box = panel.getBoundingClientRect()
+      if (
+        e.clientX < box.left ||
+        e.clientX > box.right ||
+        e.clientY < box.top ||
+        e.clientY > box.bottom
+      )
+        panel.close()
+    }
   }
-}
 let fadeUntil = 0
 let previousWeather = weather.value
 let currentWeather = weather.value
@@ -77,6 +89,19 @@ for (const select of [season, weather])
     render(performance.now())
     paintCovers()
   }
+field('sounds').checked = false
+field('sounds').onchange = (event) => {
+  setAmbience(event.target.checked)
+  render(performance.now())
+}
+field('bottle').onclick = () => field('letter').showModal()
+for (const button of document.querySelectorAll('.spot')) {
+  for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur']) {
+    button.addEventListener(event, () => {
+      if (reduced.matches) requestAnimationFrame(render)
+    })
+  }
+}
 let burning = false
 let activity = 'idle'
 let nextAction = found.has('wave') ? 'fish' : 'wave'
@@ -123,19 +148,24 @@ const spriteLayer = document.createElement('canvas')
 spriteLayer.width = 144
 spriteLayer.height = 120
 const sprite = spriteLayer.getContext('2d')
+function isHighlighted(id) {
+  const hovered = document.querySelector('.spot:hover')
+  return hovered ? hovered.id === id : field(id).matches(':focus-visible')
+}
 function highlight(id, x, y, draw) {
-  const hot = field(id).matches(':hover,:focus-visible')
+  const hot = isHighlighted(id)
   sprite.clearRect(0, 0, 144, 120)
   sprite.save()
   sprite.translate(72 - x, 64 - y)
   draw(sprite)
   sprite.restore()
   ctx.save()
-  ctx.shadowColor = hot ? '#fff4a8' : '#ffe8aaaf'
+  ctx.shadowColor = hot ? '#ffdc72' : '#ffe8aa8a'
   ctx.shadowBlur = hot ? 8 : 4
   ctx.drawImage(spriteLayer, x - 72, y - 64)
+  if (hot) ctx.drawImage(spriteLayer, x - 72, y - 64)
   ctx.shadowBlur = 2
-  ctx.shadowColor = hot ? '#fffbe6' : '#fffbe699'
+  ctx.shadowColor = hot ? '#fffbe6' : '#fffbe680'
   ctx.drawImage(spriteLayer, x - 72, y - 64)
   ctx.restore()
 }
@@ -154,10 +184,29 @@ function drawStars(t, w, h) {
   const sy = Math.round(h * 0.1)
   spot('wish', sx, sy)
   const pulse = (1 + Math.sin(t * 2.8)) / 2
+  const hot = isHighlighted('wish')
+  const radius = (hot ? 19 : 13) + pulse * 3
+  const glow = ctx.createRadialGradient(
+    sx + 0.5,
+    sy + 0.5,
+    0,
+    sx + 0.5,
+    sy + 0.5,
+    radius,
+  )
+  glow.addColorStop(0, '#ffffe8')
+  glow.addColorStop(0.19, '#ffdc72ee')
+  glow.addColorStop(0.48, '#ff97567d')
+  glow.addColorStop(1, '#ff906300')
+  ctx.save()
+  ctx.globalAlpha = hot ? 1 : (0.84 + pulse * 0.16) * (1 - phase * 0.47)
+  ctx.fillStyle = glow
+  ctx.fillRect(sx - radius, sy - radius, radius * 2 + 1, radius * 2 + 1)
+  ctx.restore()
   highlight('wish', sx, sy, (ctx) => {
     ctx.translate(sx, sy)
-    ctx.fillStyle = '#fff5c4'
-    ctx.globalAlpha = 0.65 + pulse * 0.35
+    ctx.fillStyle = '#ffffff'
+    ctx.globalAlpha = 0.87 + pulse * 0.13
     ctx.fillRect(0, -1, 1, 3)
     ctx.globalAlpha = 0.3 + pulse * 0.65
     ctx.fillRect(-1, 0, 3, 1)
@@ -166,6 +215,8 @@ function drawStars(t, w, h) {
     ctx.fillRect(0, 2, 1, 1)
     ctx.globalAlpha = pulse * 0.4
     ctx.fillRect(-1, -1, 3, 3)
+    ctx.globalAlpha = 1
+    ctx.fillRect(0, 0, 1, 1)
   })
   function streak(x, y, length) {
     for (let i = 0; i < length; i++) {
@@ -218,27 +269,28 @@ function lake(t) {
   if (age > 10) activity = 'idle'
   field('poe').hidden = activity === 'fish' && !reduced.matches && age < 10
   spot('poe', x - 24, y - 10)
-  spot('fire', x, y - 7)
+  spot('fire', x, y - (burning ? 8 : 1.5))
+  const logs = field('fire')
+  logs.style.width = 'max(40px,' + 2000 / w + '%)'
+  logs.style.height = burning
+    ? 'max(44px,' + 2100 / h + '%)'
+    : 'max(20px,' + 900 / h + '%)'
   const greeting = t - startled
   const hop =
     !reduced.matches && greeting < 0.65
       ? Math.round(11 * Math.sin((Math.PI * greeting) / 0.65))
       : 0
   spot('deer', right - 2, bank - 11 - hop)
-  highlight(
-    field('fire').matches(':hover,:focus-visible') ? 'fire' : 'poe',
+  drawVisitors(ctx, w, h, t, seasonNow, phase, found.size)
+  drawBottle(t, w, h)
+  drawCamp(
+    ctx,
     x,
     y,
-    (brush) =>
-      drawCamp(
-        brush,
-        x,
-        y,
-        t,
-        burning,
-        activity,
-        reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
-      ),
+    t,
+    burning,
+    activity,
+    reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
   )
   highlight('deer', right, bank, (layer) => {
     brush = layer
@@ -288,6 +340,12 @@ function lake(t) {
     box(right - 5, heartY + 1, 1, 1, '#fff0d0')
     ctx.globalAlpha = 1
   }
+  updateAmbience(
+    weatherType(t, seasonNow, currentWeather),
+    night,
+    burning,
+    seasonNow,
+  )
   atmosphere(ctx, t, w, h, seasonNow)
 }
 function atmosphere(ctx, t, w, h, seasonNow) {
@@ -297,19 +355,21 @@ function atmosphere(ctx, t, w, h, seasonNow) {
   if (fade < 1) paintWeather(ctx, t, w, h, seasonNow, previousWeather, 1 - fade)
   paintWeather(ctx, t, w, h, seasonNow, currentWeather, fade)
 }
-function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
+function weatherType(t, seasonNow, mode) {
   const stage = Math.floor(t / 20) % 6
-  const type =
-    mode === 'auto'
-      ? [
-          'Clear',
-          'Fog',
-          'Clear',
-          seasonNow === 'Winter' ? 'Snow' : 'Rain',
-          'Clear',
-          'Storm',
-        ][stage]
-      : weather.value
+  return mode === 'auto'
+    ? [
+        'Clear',
+        'Fog',
+        'Clear',
+        seasonNow === 'Winter' ? 'Snow' : 'Rain',
+        'Clear',
+        'Storm',
+      ][stage]
+    : mode
+}
+function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
+  const type = weatherType(t, seasonNow, mode)
   ctx.save()
   const fade =
     opacity *
@@ -467,4 +527,41 @@ function prepareCover(cover) {
     brush.globalAlpha = 1
     atmosphere(brush, t, 240, 135, current)
   }
+}
+function drawBottle(t, w, h) {
+  const x = Math.round(w * (0.58 + 0.075 * Math.sin(t * 0.19)))
+  const y = Math.round(h * 0.92 + Math.sin(t * 2) * 1.5)
+  spot('bottle', x, y - 4)
+  ctx.fillStyle = '#ffedbf88'
+  ctx.fillRect(x - 10, y, 18, 1)
+  ctx.fillRect(x - 4 + Math.round(2 * Math.sin(t * 2)), y + 2, 9, 1)
+  highlight('bottle', x, y, (brush) => {
+    const colors = {
+      k: '#27203f',
+      c: '#b95e39',
+      g: '#58c3bd',
+      w: '#e2fff8',
+      p: '#ffdc95',
+      s: '#286582',
+    }
+    const rows = [
+      '         kk ',
+      '        kcck',
+      '       kwgk ',
+      '   kkkkkgs  ',
+      '  kwggggsk  ',
+      ' kwgppppsk  ',
+      ' kwppppgsk  ',
+      ' kgpppgsk   ',
+      '  kggssk    ',
+      '   kkkk     ',
+    ]
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++)
+        if (colors[row[i]]) {
+          brush.fillStyle = colors[row[i]]
+          brush.fillRect(x - 6 + i, y - 10 + j, 1, 1)
+        }
+    })
+  })
 }
