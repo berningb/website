@@ -107,7 +107,7 @@ main {
 h2 {
   margin-bottom: 32px;
 }
-article,
+
 .project {
   display: grid;
   grid-template-columns: 55% 1fr;
@@ -121,32 +121,17 @@ img {
   image-rendering: pixelated;
   width: 100%;
   display: block;
-  transition: transform 0.4s;
 }
-.project:hover img {
-  transform: scale(1.04);
-}
+
 h3 {
   font-size: clamp(44px, 5vw, 78px);
   color: #ffad86;
 }
-article p,
+
 .project p {
   margin: 20px 0 28px;
   line-height: 1.55;
   color: #cfc8dd;
-}
-.play {
-  display: inline-block;
-  background: #ffad86;
-  color: #100e21;
-  padding: 12px 22px;
-  box-shadow: 0 5px #b84b65;
-  margin-right: 22px;
-}
-.play:hover {
-  background: #fff4de;
-  color: #100e21;
 }
 @media (max-width: 760px) {
   header {
@@ -167,7 +152,7 @@ article p,
     gap: 20px;
     padding-top: 16px;
   }
-  article,
+
   .project {
     display: block;
   }
@@ -186,40 +171,55 @@ article p,
   html {
     scroll-behavior: auto;
   }
-  img {
-    transition: none;
-  }
 }
 
-.project span {
-  color: #ffad86;
+.project + .project {
+  margin-top: clamp(40px, 6vw, 94px);
 }
-.project:hover span {
-  text-decoration: underline;
+.cover {
+  aspect-ratio: 16/9;
+  background: url(/vortex-strip.png) top center / 100% 3200% no-repeat;
+  image-rendering: pixelated;
 }
-.detail nav {
-  justify-content: space-between;
-  padding-bottom: 24px;
-  border-bottom: 1px solid #483664;
-}
-.detail main {
-  padding-top: 8vh;
-}
-.detail h1 {
-  font-size: clamp(54px, 6vw, 94px);
-  line-height: 1;
-}
-.detail .play {
-  margin-bottom: 20px;
-}
-@media (max-width: 1000px) {
-  .detail article {
-    display: block;
+@keyframes spin {
+  to {
+    background-position: center 100%;
   }
-  .detail h1 {
-    margin-top: 30px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.paused) .vortex:is(:hover, :focus-within) .cover {
+    animation: spin 1.65s steps(32, jump-none) infinite;
   }
-  .detail main {
-    padding-top: 30px;
-  }
+}
+.actions {
+  display: flex;
+  gap: 14px;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 46px;
+  gap: 12px;
+  color: #100e21;
+  background: #ffad86;
+  box-shadow: 0 4px #b84b65;
+}
+.actions a:hover,
+.actions a:focus-visible {
+  background: #fff4de;
+  transform: translateY(-2px);
+}
+.actions svg {
+  width: 23px;
+  height: 23px;
+}
+.download {
+  padding: 0 18px;
+}
+small {
+  display: block;
+  margin-top: 20px;
+  color: #cfc8dd;
 }

@@ -271,6 +271,7 @@ function tick(now) {
   }
 }
 function resume() {
+  document.body.classList.toggle('paused', paused)
   cancelAnimationFrame(frame)
   last = performance.now()
   if (visible && !paused) frame = requestAnimationFrame(tick)
@@ -317,3 +318,4 @@ new IntersectionObserver(([entry]) => {
 }).observe(canvas)
 rebuild()
 resume()
+
