@@ -639,6 +639,7 @@ body {
 #work {
   width: min(88%, 1180px);
   margin: auto;
+  --bar: clamp(80px, 13svh, 114px);
   padding-bottom: 60px;
   outline: none;
 }
@@ -646,33 +647,28 @@ body {
   display: flex;
   align-items: center;
   gap: clamp(5px, 2vw, 32px);
-  height: clamp(106px, 14vw, 170px);
+  height: var(--bar);
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #100e21;
+  margin-bottom: 12px;
 }
 .unpack h2 {
-  margin-right: auto;
-  font-size: clamp(37px, 8vw, 90px);
+  font-size: clamp(44px, 7vw, 72px);
   text-shadow:
     0 0.04em var(--title-edge),
     0 0.075em var(--title-depth);
 }
 .drop {
   position: relative;
-  width: clamp(54px, 10vw, 114px);
+  width: calc(var(--bar) * 0.8);
   aspect-ratio: 1.2;
 }
 #falling-pack {
   z-index: 4;
   pointer-events: none;
   filter: drop-shadow(0 5px #08081999);
-}
-.unpack a {
-  width: clamp(38px, 6.5vw, 80px);
-  padding: 2px;
-  filter: drop-shadow(0 5px #08081999);
-}
-.unpack a:is(:hover, :focus-visible) img {
-  transform: translateY(-5px);
-  filter: drop-shadow(0 0 7px var(--accent));
 }
 .project {
   display: grid;
@@ -682,8 +678,13 @@ body {
   background: var(--card);
   padding: clamp(14px, 2vw, 30px);
   border-radius: 26px;
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(var(--bar) + 12px);
   transition-property: color, background-color, box-shadow;
+}
+.project.unpacking {
+  outline: 3px solid var(--accent);
+  box-shadow: 0 12px 40px #080719b3;
+  transition: none;
 }
 .project + .project {
   margin-top: clamp(24px, 3vw, 48px);
@@ -725,13 +726,5 @@ body {
   }
   .project p {
     font-size: 16px;
-  }
-}
-@media (max-width: 360px) {
-  .unpack {
-    gap: 4px;
-  }
-  .unpack a {
-    width: 34px;
   }
 }
