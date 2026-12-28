@@ -106,6 +106,8 @@
       const scrollAmount = amountAt(panel, y)
       const t = scrollAmount * (reveal[i] ?? 1)
       if (card === overview) {
+        const open = reveal[i] ?? 1
+        card.style.clipPath = open === 1 ? '' : `inset(0 0 ${(1 - open) * 100}% round 26px)`
         const exposure = reduced.matches ? 1 : clamp((y - panel.barEntry + 80) / 150)
         languages.style.setProperty('--exposure', exposure)
         languages.classList.toggle('filled', !packing && t > 0.85)
@@ -147,7 +149,7 @@
     // Drain while the flap lifts, before the overview leaves its slot.
     const drain = packing && cards[0] === overview && visible.includes(0) ? 115 : 0
     const flapTime = Math.max(drain, 85 * (1 - initialLid))
-    const cardTime = unpack ? 155 : 130
+    const cardTime = unpack && cards[0] === overview ? 440 : unpack ? 155 : 130
     const gap = 22
     const interval = cardTime + gap
     const flight = Math.max(0, visible.length * interval - gap)
@@ -192,8 +194,8 @@
       reveal = Array(sections[active].childElementCount).fill(0)
       sections[active].hidden = false
       cards = [...sections[active].children]
-      // Reset behind the sticky tabs while every card is inside the bag.
-      window.scrollTo({ top: pinAt, behavior: 'instant' })
+      // Keep the lake in view when the tabs are still below the top edge.
+      if (scrollY > pinAt) window.scrollTo({ top: pinAt, behavior: 'instant' })
       measure()
       await animateTo(1)
     }

@@ -748,7 +748,6 @@ body {
   flex-shrink: 0;
 }
 #work [role='tabpanel'] {
-  min-height: calc(100svh - var(--bar) - 160px);
   overflow-anchor: none;
 }
 .project.skill {
