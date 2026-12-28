@@ -816,13 +816,14 @@ body {
   background: var(--accent);
   box-shadow: 0 2px var(--shadow);
 }
-.project .career p {
+.project .career p:not(.role-detail) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 12px;
   margin-bottom: 6px;
   color: var(--text);
 }
+.project .career .role-detail { margin-top: 10px; }
 .career span { color: var(--muted); font-size: 15px; }
 .languages {
   list-style: none;
