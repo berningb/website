@@ -486,6 +486,12 @@ function prepareCover(cover) {
   layer.setAttribute('aria-hidden', 'true')
   cover.append(layer)
   const brush = layer.getContext('2d')
+  if (cover.closest('.pixel')) {
+    return (t, current) => {
+      brush.clearRect(0, 0, 240, 135)
+      atmosphere(brush, t, 240, 135, current)
+    }
+  }
   if (cover.closest('.fish, .isles')) {
     const paint = cover.closest('.isles') ? paintIslesCover : paintFishCover
     const touch = matchMedia('(hover: none), (pointer: coarse)')

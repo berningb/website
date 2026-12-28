@@ -10,6 +10,14 @@
         '<path fill="#ffba62" d="M8 1h2v3h2v3h2v4h-2v3H6v-2H4V8h2V5h2z"/><path fill="#fff0a6" d="M8 4h2v3h2v3h-2v2H8v-2H6V8h2z"/>',
     },
     {
+      project: 'pixel',
+      name: 'Royal crown',
+      x: '82%',
+      y: '45%',
+      shape:
+        '<path fill="#df8c29" d="M1 3l4 4 3-6 3 6 4-4-2 11H3z"/><path fill="#ffdc61" d="M2 5l3 3 3-5 3 5 3-3-1 6H3z"/><path fill="#2865cd" d="M7 8h2v2H7z"/>',
+    },
+    {
       project: 'isles',
       name: 'Clan silver',
       x: '62%',
