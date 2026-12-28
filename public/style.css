@@ -44,7 +44,7 @@ h3,
 p {
   margin: 0;
 }
-header {
+body > header {
   position: relative;
   height: 100dvh;
   min-height: 470px;
@@ -701,48 +701,57 @@ body {
   min-height: calc(100svh - var(--bar) - 160px);
   overflow-anchor: none;
 }
-.skill.project {
-  grid-template-columns: 33% 1fr;
-  padding: clamp(24px, 3.4vw, 48px);
+.project.skill {
+  grid-template-columns: 1.25fr 1fr;
+  align-items: start;
+  gap: 28px 6%;
+  padding: clamp(22px, 3.4vw, 48px);
+  line-height: 1.5;
+  font-size: 16px;
+}
+.skill header {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
+  padding-bottom: 20px;
 }
 .project.skill h3 {
   font-size: clamp(40px, 4.4vw, 62px);
-  text-wrap: balance;
-  margin: 0;
+  margin: 0 0 8px;
 }
-.project.skill p {
-  margin: 0;
-  max-width: 62ch;
+.project.skill p { margin: 0; font-size: inherit; }
+.skill h4 {
+  margin: 0 0 12px;
+  font: 30px/1 Jersey;
+  color: var(--accent);
 }
-.experience {
-  display: grid;
-  gap: 0.7em;
-  margin: 0;
-  padding: 0;
+.skill h5 { margin: 0; font-size: 17px; color: var(--text); }
+.background h4:not(:first-child) { margin-top: 24px; }
+.career ol {
   list-style: none;
+  padding: 0;
+  margin: 0;
   color: var(--muted);
-  font-size: clamp(16px, 1.5vw, 18px);
-  line-height: 1.5;
 }
-.experience li {
-  position: relative;
-  padding-left: 1.15em;
-}
-.experience li::before {
+.career li { position: relative; padding-left: 20px; }
+.career li + li { margin-top: 22px; }
+.career li::before {
   content: '';
   position: absolute;
-  top: 0.57em;
   left: 0;
-  width: 6px;
-  height: 6px;
+  top: 9px;
+  width: 7px;
+  height: 7px;
   background: var(--accent);
   box-shadow: 0 2px var(--shadow);
 }
-#usage {
-  margin: 20px 0 12px;
-  font: 26px/1 Jersey;
+.project .career p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-bottom: 6px;
   color: var(--text);
 }
+.career span { color: var(--muted); font-size: 15px; }
 .languages {
   list-style: none;
   display: grid;
@@ -804,9 +813,7 @@ body {
   .unpack [role='tab'] {
     font-size: clamp(31px, 9.5vw, 46px);
   }
-  .project.skill h3 {
-    margin-bottom: 14px;
-  }
+  .project.skill { display: grid; grid-template-columns: 1fr; }
   .languages { font-size: 15px; }
   .languages li {gap: 7px;}
 }

@@ -92,7 +92,7 @@
   function spill() {
     const y = Math.max(0, scrollY)
     const done = y >= panels.at(-1).to + 52
-    if (!switching && settled && done) return
+    if (!switching && settled && done && cards[0] !== overview) return
     settled = done
     // Keep the pack upright. Ease into the landing before lifting its lid.
     const fall = reduced.matches
