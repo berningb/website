@@ -108,16 +108,8 @@ function drawGuest(w, h, t, season, cx, base) {
   }
   const age = t - greetedAt
   const playing = age < 2 && !reduced.matches
-  let x = owl ? cx - 2 : Math.round(w * 0.34) + 18
-  let y = owl ? base - 17 : Math.round(h * 0.89)
-  // Swap places with Poe by bounding over the fire before he reaches it.
-  let swap = 0
-  if (!owl && activity === 'fish') {
-    const trip = reduced.matches ? 5 : t - began
-    swap = Math.max(0, Math.min(1, (Math.min(trip, 10 - trip) - 0.75) / 0.86))
-    x -= Math.round(42 * swap)
-    y -= Math.round(32 * 4 * swap * (1 - swap))
-  }
+  let x = owl ? cx - 2 : Math.round(w * 0.86)
+  let y = owl ? base - 17 : Math.round(h * 0.856)
   const arc = (start, duration) => {
     const u = (age - start) / duration
     return playing && u > 0 && u < 1 ? 4 * u * (1 - u) : 0
@@ -132,12 +124,9 @@ function drawGuest(w, h, t, season, cx, base) {
   } else if (!owl) {
     y -= Math.round(8 * arc(0.45, 0.48))
   }
-  // Keep the campfire and visitor hit areas separate on small screens.
-  guest.style.width = owl ? '44px' : 'min(44px,' + 1600 / w + '%)'
   spot('visitor', x, y - 5)
   highlight('visitor', x, y, (brush) => {
     brush.translate(x, y)
-    if (swap === 1 || (swap > 0 && t - began > 5)) brush.scale(-1, 1)
     const ink = '#201832',
       cream = '#fff0d7'
     function box(a, b, width, height, color) {

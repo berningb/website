@@ -13,8 +13,15 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
     ctx.globalAlpha = 1
   }
   ctx.restore()
-  highlight('fire', x, y, (brush) => drawLogs(brush, x, y, t, lit))
+  const drawFire = () =>
+    highlight('fire', x, y, (brush) => drawLogs(brush, x, y, t, lit))
+  const crossing =
+    action === 'fish' &&
+    Math.min(age, 10 - age) > 0.6 &&
+    Math.min(age, 10 - age) < 2.2
+  if (!crossing) drawFire()
   highlight('poe', x, y, (brush) => drawPoe(brush, x, y, t, lit, action, age))
+  if (crossing) drawFire()
 }
 
 function campBrush(ctx, x, y) {
@@ -81,28 +88,22 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
   const walking = progress > 0 && progress < 1
   const step = walking ? Math.sin(progress * 6 * Math.PI) : 0
   const px = -24 + Math.round(47 * progress)
-  const py = Math.round(-3 * standing - Math.abs(step))
+  const py = Math.round(4 * (1 - standing) - Math.abs(step))
   const crossing = Math.max(0, 1 - Math.abs(px) / 15)
   const facing = fishing && age > 7.6 && age < 9.6 ? -1 : 1
   ctx.save()
   ctx.translate(px, -Math.round(crossing * 4))
   ctx.scale(facing, 1)
-  for (const side of [-1, 1]) {
-    const foot = Math.round(side * (2 + step * 3) + (1 - standing) * 4)
-    const lift = Math.round(Math.max(0, -side * step) * 2)
-    box(foot - 2, py - 5, 4, 6 - lift - py, ink)
-    box(foot - 1, -2 - lift, 5, 3, ink)
-    box(foot, -2 - lift, 3, 1, '#494055')
-  }
-  ctx.translate(0, py)
   const palette = {
     '#': ink,
-    c: '#19192d',
-    d: '#292943',
-    b: '#41425e',
-    l: '#757997',
-    f: '#060711',
-    e: '#defffa',
+    a: '#343338', // tousled hair
+    b: '#49474c',
+    s: '#ffcfac',
+    r: '#ec946b',
+    c: '#20202b', // hoodie
+    d: '#30303b',
+    l: '#515161',
+    w: '#fff7e9',
   }
   function sprite(rows, top) {
     rows.forEach((row, j) => {
@@ -111,67 +112,103 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
       }
     })
   }
-  // Let the trailing hem rise as the stride opens.
-  const hem = walking ? Math.round(Math.abs(step) * 2) : 0
-  for (let i = 0; i < 4; i++) {
-    box(-6 - i, -8 + i - hem, 4, 6, ink)
-    box(-5 - i, -8 + i - hem, 3, 4, i === 3 ? palette.b : palette.d)
+  // Bend both knees toward the logs when sitting. Plant each sole before
+  // lifting the other foot, keeping the soles on the same baseline.
+  for (const side of [-1, 1]) {
+    const hip = side * 2
+    const knee = Math.round(hip + 6 * (1 - standing) + side * step * 2)
+    const foot = knee + Math.round(2 * (1 - standing) + side * step)
+    const lift = Math.round(Math.max(0, -side * step) * 2)
+    const cuff = -3 - lift
+    const thigh = Math.min(-6, py - 8)
+    const bend = Math.min(cuff - 1, thigh + 3)
+    const tan = side < 0 ? '#b6957f' : '#e2c5a5'
+    box(hip - 2, thigh, knee - hip + 5, bend - thigh + 1, ink)
+    box(hip - 1, thigh, knee - hip + 3, bend - thigh + 1, tan)
+    for (let j = bend; j <= cuff; j++) {
+      const shin =
+        knee + Math.round(((foot - knee) * (j - bend)) / (cuff - bend))
+      box(shin - 2, j, 5, 1, ink)
+      box(shin - 1, j, 3, 1, j === cuff ? '#97715f' : tan)
+    }
+    box(foot - 2, cuff + 1, 6, 3, ink)
+    box(foot - 1, cuff + 1, 2, 1, palette.l)
+    box(foot + 1, cuff + 1, 2, 1, palette.w)
+    box(foot - 1, cuff + 2, 5, 1, palette.w)
   }
+  ctx.translate(0, py)
   sprite(
     [
+      '..#####.......',
+      '.#llldd####...',
+      '.#dcccc#ss#...',
+      '.#cccccd##d#..',
+      '..#dddddcdc#..',
+      '.#dcccdwdwd#..',
+      '.#d#ccdwdwd#..',
+      '.#c#ccdwdwd#..',
+      '.#c#cdddddd#..',
+      '.#d#cccccdd#..',
+      '..##cccccdd#..',
       '...########...',
-      '..#bdcccccdb#.',
-      '..#dccdc#ccd#.',
-      '.#bdccdc#ccd#.',
-      '.#dccdc##ccdb#',
-      '#bdccd##cccd#.',
-      '#dccd##cccdb#.',
-      '######.#####..',
     ],
-    -9,
+    -18,
   )
   const bob = Math.sin(t * 2.6) > 0.74 ? -1 : 0
   ctx.translate(0, bob)
   sprite(
     [
-      '...###........',
-      '...#bl##......',
-      '..#bdcbl##....',
-      '..#dcccdbl##..',
-      '.#bdccccddb#..',
-      '.#dcccd####b#.',
-      '#bdccd#ffff##.',
-      '#dccd#ffffff#.',
-      '#dccd#ffeffef#',
-      '#cccd#fffffff#',
-      '#cccd#ffffff#.',
-      '.#cccd#####b#.',
-      '.#bddcccdbl#..',
-      '..###bbbd##...',
+      '.....###.#....',
+      '...##baa#a##..',
+      '..#bbaaaaaaa#.',
+      '.#baaaaaaaaaa#',
+      '#aaaaaaaaaaa##',
+      '.#aaa#aa#a#as#',
+      '#aaaa#s#sss#s#',
+      '.#a#rssssssss#',
+      '..#rss#ss#ss#.',
+      '...#ss#ss#ss#.',
+      '....#rsssss#..',
+      '.....##rr##...',
     ],
-    -20,
+    -28,
   )
-  if (t % 4.3 > 4.14) box(1, -12, 4, 1, palette.f)
+  if (t % 4.3 > 4.14) {
+    for (const eye of [-1, 2]) box(eye, -19, 1, 1, palette.s)
+  }
   if (lit) {
-    const edge = px * facing < 0 ? 6 : -7
-    box(edge, -12, 1, 2, '#ffd28e')
-    box(edge - Math.sign(edge), -14, 1, 2, '#d77851')
+    const near = px * facing < 0
+    box(near ? 5 : -6, -25, 1, 2, '#ffb963')
+    box(near ? 4 : -5, -14, 1, 3, '#d77851')
   }
   function arm(dx, dy) {
-    line(4, -7, dx, dy, ink)
-    line(4, -6, dx, dy + 1, palette.b)
+    const elbow = Math.round((4 + dx) / 2)
+    const level = Math.round((-12 + dy) / 2) + 2
+    function sleeve(ax, ay, bx, by) {
+      for (const [size, color] of [
+        [2, ink],
+        [1, palette.d],
+      ]) {
+        for (let i = -size; i <= size; i++) {
+          line(ax + i, ay, bx + i, by, color)
+          line(ax, ay + i, bx, by + i, color)
+        }
+      }
+    }
+    sleeve(4, -12, elbow, level)
+    sleeve(elbow, level, dx, dy)
     box(dx - 1, dy - 1, 3, 3, ink)
-    box(dx, dy - 1, 2, 2, lit ? '#cc967b' : palette.l)
+    box(dx, dy - 1, 2, 2, lit ? '#ffa865' : palette.s)
   }
   if (action === 'wave' && age < 2) {
     const wave = Math.sin((Math.PI * age) / 2)
-    arm(8 + Math.sin(13 * age) * 2, -4 - 11 * Math.min(1, wave * 2))
+    arm(9 + Math.sin(13 * age) * 2, -8 - 10 * Math.min(1, wave * 2))
   } else if (fishing && progress === 1) {
     const cast = Math.min(1, (age - 2.4) / 0.7, (7.6 - age) / 0.7)
     const tip = Math.round(11 + 9 * cast)
-    const level = Math.round(-25 + 6 * cast + Math.sin(age * 4))
-    arm(7, -9)
-    line(6, -7, tip, level, '#ffc688')
+    const level = Math.round(-30 + 8 * cast + Math.sin(age * 4))
+    arm(8, -12)
+    line(7, -10, tip, level, '#ffc688')
     const hook = Math.round(tip + cast * 7)
     const surface = Math.round(level + cast * (Math.sin(t * 5) - 10 - level))
     line(tip, level, hook, surface, '#fff6ceaa')
@@ -186,7 +223,7 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
       box(hook - 1, surface + 2, 1, 1, ink)
     }
   } else {
-    arm(6 - 2 * step, -4)
+    arm(5 - 3 * step, -7 - 3 * (1 - standing))
   }
   ctx.restore()
 }

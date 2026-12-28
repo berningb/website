@@ -8,7 +8,7 @@ const secrets = {
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
   stars: ['Wish on the brightest star', 'Meteor shower'],
-  stag: ['Meet the deer by the lake', 'Forest friend'],
+  stag: ['Meet the winter deer', 'Forest friend'],
   rabbit: ['Greet the spring rabbit', 'Spring in your step'],
   fox: ['Greet the summer or autumn fox', 'Fox play'],
   owl: ['Greet the winter owl', 'Winter wings'],
@@ -284,9 +284,13 @@ function lake(t) {
     !reduced.matches && greeting < 0.65
       ? Math.round(11 * Math.sin((Math.PI * greeting) / 0.65))
       : 0
-  spot('deer', right - 2, bank - 11 - hop)
+  const deerVisible = seasonNow === 'Winter'
+  field('deer').hidden = !deerVisible
+  if (deerVisible) spot('deer', right - 2, bank - 11 - hop)
   drawVisitors(ctx, w, h, t, seasonNow, phase, found.size)
   drawBottle(t, w, h)
+  const cats = campCats(t, activity === 'fish' ? age : -1)
+  drawCats(ctx, x, y, cats, false)
   drawCamp(
     ctx,
     x,
@@ -296,44 +300,46 @@ function lake(t) {
     activity,
     reduced.matches ? (activity === 'fish' ? 7.3 : 1) : age,
   )
-  highlight('deer', right, bank, (layer) => {
-    brush = layer
-    brush.translate(0, -hop)
-    // Deer dips its muzzle, then looks up.
-    const dip = t - startled < 3 ? 0 : (1 - Math.cos(t * 1.2)) * 0.5
-    const coat = '#7e4545',
-      light = '#e09368'
-    box(right - 5, bank - 11, 15, 7, ink)
-    box(right - 4, bank - 11, 13, 5, coat)
-    box(right - 4, bank - 11, 12, 1, light)
-    for (const a of [-4, 0, 6, 9]) {
-      const tuck = hop > 3 ? 3 : 0
-      box(right + a, bank - 6, 1, 7 - tuck, ink)
-      if (tuck) box(right + a - 2, bank - tuck, 3, 1, ink)
-    }
-    box(right + 9, bank - 12, 2, 3, '#ffe6ad')
-    for (let i = 0; i <= 7; i++)
-      box(
-        right - 5 - i * (0.45 + dip * 0.52),
-        bank - 11 + i * (dip * 2.38 - 1),
-        4,
-        4,
-        coat,
-      )
-    const hx = right - 10 - dip * 4,
-      hy = bank - 19 + dip * 17
-    box(hx, hy, 6, 5, coat)
-    box(hx - 2, hy + 3, 4, 2, ink)
-    box(hx + 1, hy + 1, 1, 1, '#fff3bb')
-    box(hx + 4, hy - 2, 2, 3, light)
-    for (const d of [0, 4]) {
-      box(hx + d, hy - 6, 1, 6, ink)
-      box(hx + d - 2, hy - 5, 3, 1, ink)
-      box(hx + d - 2, hy - 7, 1, 2, ink)
-    }
-  })
+  drawCats(ctx, x, y, cats, true)
+  if (deerVisible)
+    highlight('deer', right, bank, (layer) => {
+      brush = layer
+      brush.translate(0, -hop)
+      // Deer dips its muzzle, then looks up.
+      const dip = t - startled < 3 ? 0 : (1 - Math.cos(t * 1.2)) * 0.5
+      const coat = '#7e4545',
+        light = '#e09368'
+      box(right - 5, bank - 11, 15, 7, ink)
+      box(right - 4, bank - 11, 13, 5, coat)
+      box(right - 4, bank - 11, 12, 1, light)
+      for (const a of [-4, 0, 6, 9]) {
+        const tuck = hop > 3 ? 3 : 0
+        box(right + a, bank - 6, 1, 7 - tuck, ink)
+        if (tuck) box(right + a - 2, bank - tuck, 3, 1, ink)
+      }
+      box(right + 9, bank - 12, 2, 3, '#ffe6ad')
+      for (let i = 0; i <= 7; i++)
+        box(
+          right - 5 - i * (0.45 + dip * 0.52),
+          bank - 11 + i * (dip * 2.38 - 1),
+          4,
+          4,
+          coat,
+        )
+      const hx = right - 10 - dip * 4,
+        hy = bank - 19 + dip * 17
+      box(hx, hy, 6, 5, coat)
+      box(hx - 2, hy + 3, 4, 2, ink)
+      box(hx + 1, hy + 1, 1, 1, '#fff3bb')
+      box(hx + 4, hy - 2, 2, 3, light)
+      for (const d of [0, 4]) {
+        box(hx + d, hy - 6, 1, 6, ink)
+        box(hx + d - 2, hy - 5, 3, 1, ink)
+        box(hx + d - 2, hy - 7, 1, 2, ink)
+      }
+    })
   brush = ctx
-  if (greeting < 2.5) {
+  if (deerVisible && greeting < 2.5) {
     const heartY = bank - 45 - Math.round(greeting * 6)
     ctx.globalAlpha = Math.min(1, (2.5 - greeting) * 2)
     const red = '#ff667d'
