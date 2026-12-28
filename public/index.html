@@ -14,9 +14,11 @@
         // Storage can be blocked by browser privacy settings.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=cottages1" />
+    <link rel="stylesheet" href="style.css?v=lake1" />
     <script src="/projects.js" defer></script>
-    <script src="sky.js?v=orbit1" defer></script>
+    <script src="camp.js" defer></script>
+    <script src="lake.js" defer></script>
+    <script src="sky.js?v=lake1" defer></script>
   </head>
   <body>
     <header>
@@ -83,6 +85,30 @@
         </div>
         <p>I make games and web experiments.</p>
       </div>
+      <button id="journal" aria-label="Open field journal" title="Field journal" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#ac5148" d="M2 1h12v14H2z"/>
+          <path fill="#ffe2a9" d="M3 11h10v3H3zM4 1h1v10H4zM8 3h1v2h2v1H9v2H8V6H6V5h2z"/>
+          <path fill="#62324a" d="M1 2h2v12H1zM10 12h2v4l-1-1-1 1z"/>
+        </svg>
+      </button>
+      <button class="spot" id="poe" aria-label="Wave to Poe" title="Wave to Poe"></button>
+      <button class="spot" id="fire" aria-label="Light campfire" title="Light campfire"></button>
+      <button class="spot" id="wish" aria-label="Wish on a shooting star" title="Make a wish"></button>
+      <button class="spot" id="deer" aria-label="Greet the deer" title="Greet the deer"></button>
+      <output id="discovery" aria-live="polite"></output>
+      <dialog aria-labelledby="journal-title">
+        <form method="dialog"><button aria-label="Close journal">×</button></form>
+        <h2 id="journal-title">Field journal</h2>
+        <label>Season<select id="season">
+          <option value="auto">Calendar</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option>
+        </select></label>
+        <label>Weather<select id="weather">
+          <option value="auto">Changing</option><option>Clear</option><option>Rain</option><option>Fog</option><option>Snow</option><option>Storm</option>
+        </select></label>
+        <h3>Discoveries</h3>
+        <ul></ul>
+      </dialog>
     </header>
     <main id="work">
       <h2>Projects</h2>

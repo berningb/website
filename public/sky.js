@@ -94,6 +94,13 @@ function buildScene(night, ctx) {
   const colors = night
     ? ['#494488', '#302d68', '#211c45', '#100e21']
     : ['#b54d75', '#73366d', '#392355', '#100e21']
+  const foliage = {
+    Spring: ['#75365e', '#3e2958'],
+    Summer: ['#534068', '#20344c'],
+    Autumn: ['#943e50', '#50203c'],
+    Winter: ['#744569', '#39295a'],
+  }
+  if (!night) [colors[1], colors[2]] = foliage[seasonName()]
   colors.forEach((color, layer) => {
     const base = coast + [0, 2, 9, h - coast][layer]
     let noise = 0
@@ -153,19 +160,6 @@ function buildScene(night, ctx) {
       if (star.large && pulse > -0.45) {
         rect(star.x - 1, star.y, 3, 1, '#fff6dc')
         rect(star.x, star.y - 2, 1, 5, '#fff6dc')
-      }
-    }
-    const streak = (t + 6) % 9
-    if (streak < 1.3) {
-      for (let i = 0; i < 30; i++) {
-        ctx.globalAlpha = (1 - i / 30) * Math.sin((streak * Math.PI) / 1.3)
-        rect(
-          w * 0.81 - streak * 100 + i,
-          h * 0.09 + streak * 40 - i * 0.4,
-          2,
-          1,
-          '#fff5d6',
-        )
       }
     }
     ctx.globalAlpha = 1
@@ -291,6 +285,8 @@ function render(now) {
     ctx.drawImage(moonLayer, 0, 0)
     ctx.globalAlpha = 1
   }
+  drawStars(elapsed, canvas.width, canvas.height)
+  lake(elapsed)
 }
 
 function tick(now) {
