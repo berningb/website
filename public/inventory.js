@@ -136,7 +136,7 @@
       (start.y - pinAt - end.y) * (1 - travel) + open * end.width * 0.08
     const size = scale + (1 - scale) * travel
     sprite.style.visibility = y || reduced.matches ? 'visible' : 'hidden'
-    pack.style.pointerEvents = y && !reduced.matches ? 'none' : ''
+    pack.style.visibility = y && !reduced.matches ? 'hidden' : ''
     ink.clearRect(-8, -8, 36, 34)
     if (skills) paintSatchel(open)
     else paintPack(ink, burning, open, 1 - travel)
@@ -278,7 +278,7 @@
       card.scrollIntoView({ behavior: 'instant', block: 'nearest' })
     }
   })
-  pack.onclick = field('browse').onclick = () => {
+  pack.onclick = () => {
     work.focus({ preventScroll: true })
     if (scrollY < distance && !switching && active !== 0) {
       // Nothing is unpacked at camp, so start the normal Projects descent.
@@ -292,7 +292,8 @@
     work.scrollIntoView()
   }
   field('repack').onclick = () => {
-    field('browse').focus({ preventScroll: true })
+    pack.style.visibility = 'visible'
+    pack.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }
   const loot = field('loot')

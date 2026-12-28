@@ -301,6 +301,9 @@ function lake(t) {
   box(1, 0, 1, 3, '#ec6146')
   ctx.restore()
   spot('pack', x - 53, y - 8)
+  for (const [id, center, inset] of [['journal', hollow, 39], ['pack', x - 53, 51]]) {
+    field(id).style.setProperty('--label-shift', `max(0px, ${inset}px - ${100 * center / w}vw)`)
+  }
   field('pack').style.width = 1800 / w + '%'
   field('pack').style.height = 2100 / h + '%'
   spot('poe', activity === 'fish' && reduced.matches ? x + 41 : x - 35, y - 11)
