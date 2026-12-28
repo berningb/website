@@ -977,3 +977,47 @@ body {
     font-size: 16px;
   }
 }
+
+/* Keep the rock faces outside the reading column. */
+#work { position: relative; }
+.wall {
+  inset: 0 auto auto auto;
+  pointer-events: none;
+  z-index: 0;
+}
+.wall.left { right: 100%; }
+.wall.right { left: 100%; transform: scaleX(-1); }
+.dig button {
+  position: absolute;
+  width: clamp(44px, 5vw, 74px);
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  background: transparent;
+  padding: 0;
+  translate: -50% -50%;
+  scroll-margin-block: 140px;
+}
+.dig canvas { z-index: 0; }
+.dig button:is(:hover,:focus-visible) canvas {
+  filter: brightness(1.45) drop-shadow(0 0 5px var(--glow));
+}
+.dig button::after {
+  content: '';
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 3px;
+  height: 3px;
+  background: #fff6ca;
+  box-shadow: 0 -3px var(--glow), 0 3px var(--glow), 3px 0 var(--glow), -3px 0 var(--glow);
+}
+.dig button.collected::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dig button::after { animation: glint 2s steps(4) infinite alternate; }
+}
+@keyframes glint { from { opacity: 0.25; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  .dig { display: flex; justify-content: space-evenly; margin-top: 30px; }
+  .dig button { position: relative; inset: auto !important; translate: none; width: 54px; }
+}

@@ -3,6 +3,10 @@ const field = (id) => document.getElementById(id)
 const weather = field('weather')
 const season = field('season')
 const secrets = {
+  cap: ['Find the glowing mushroom', 'Fungi friend'],
+  fossil: ['Unearth a fossil', 'Fossil hunter'],
+  gem: ['Tap the purple crystal', 'Crystal collector'],
+  chest: ['Open the buried chest', 'Deep digger'],
   treasure: ['Search every project', 'Treasure hunter'],
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
