@@ -3,17 +3,21 @@ const field = (id) => document.getElementById(id)
 const weather = field('weather')
 const season = field('season')
 const secrets = {
-  constellation: ['Connect the stars', 'Stargazer'],
   treasure: ['Search all three projects', 'Treasure hunter'],
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
   stars: ['Wish on the brightest star', 'Meteor shower'],
   stag: ['Meet the deer by the lake', 'Forest friend'],
+  rabbit: ['Greet the spring rabbit', 'Spring in your step'],
+  fox: ['Greet the summer or autumn fox', 'Fox play'],
+  owl: ['Greet the winter owl', 'Winter wings'],
 }
 let found = new Set()
 try {
   found = new Set(JSON.parse(localStorage.getItem('poe-discoveries') || '[]'))
+  for (const key of found) if (!Object.hasOwn(secrets, key)) found.delete(key)
+  saveField('discoveries', JSON.stringify([...found]))
   for (const select of [season, weather]) {
     select.value = localStorage.getItem('poe-' + select.id) || 'auto'
     if (!select.value) select.selectedIndex = 0
@@ -268,7 +272,7 @@ function lake(t) {
   if (activity === 'fish' && age >= 7) unlock('fish')
   if (age > 10) activity = 'idle'
   field('poe').hidden = activity === 'fish' && !reduced.matches && age < 10
-  spot('poe', x - 24, y - 10)
+  spot('poe', activity === 'fish' && reduced.matches ? x + 23 : x - 24, y - 10)
   spot('fire', x, y - (burning ? 8 : 1.5))
   const logs = field('fire')
   logs.style.width = 'max(40px,' + 2000 / w + '%)'

@@ -316,7 +316,6 @@ function render(now) {
     ctx.drawImage(moonLayer, 0, 0)
     ctx.globalAlpha = 1
   }
-  drawConstellations(ctx, canvas.width, canvas.height, elapsed)
   drawStars(elapsed, canvas.width, canvas.height)
   lake(elapsed)
 }

@@ -72,12 +72,12 @@ function drawLogs(ctx, x, y, t, lit) {
 }
 
 function drawPoe(ctx, x, y, t, lit, action, age) {
-  const { box, line, ink, gold } = campBrush(ctx, x, y)
+  const { box, line, ink } = campBrush(ctx, x, y)
   // Keep the same foot positions at each end of the walk.
   const fishing = action === 'fish'
   const travel = fishing ? Math.max(0, Math.min(age, 10 - age)) : 0
   const progress = Math.max(0, Math.min(1, (travel - 0.4) / 2))
-  const standing = Math.min(1, travel / 0.4)
+  const standing = Math.max(0, Math.min(1, travel / 0.4))
   const walking = progress > 0 && progress < 1
   const step = walking ? Math.sin(progress * 6 * Math.PI) : 0
   const px = -24 + Math.round(47 * progress)
@@ -87,24 +87,22 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
   ctx.save()
   ctx.translate(px, -Math.round(crossing * 4))
   ctx.scale(facing, 1)
-  box(-7, 0, 16, 2, '#130f25a6')
   for (const side of [-1, 1]) {
     const foot = Math.round(side * (2 + step * 3) + (1 - standing) * 4)
     const lift = Math.round(Math.max(0, -side * step) * 2)
     box(foot - 2, py - 5, 4, 6 - lift - py, ink)
     box(foot - 1, -2 - lift, 5, 3, ink)
-    box(foot, -2 - lift, 3, 1, '#aa6756')
+    box(foot, -2 - lift, 3, 1, '#494055')
   }
   ctx.translate(0, py)
   const palette = {
     '#': ink,
-    v: '#3f366c',
-    p: '#715594',
-    l: '#b990ce',
-    r: '#b63a40',
-    o: '#ff7845',
-    y: '#ffedac',
-    f: '#211629',
+    c: '#19192d',
+    d: '#292943',
+    b: '#41425e',
+    l: '#757997',
+    f: '#060711',
+    e: '#defffa',
   }
   function sprite(rows, top) {
     rows.forEach((row, j) => {
@@ -113,15 +111,22 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
       }
     })
   }
+  // Let the trailing hem rise as the stride opens.
+  const hem = walking ? Math.round(Math.abs(step) * 2) : 0
+  for (let i = 0; i < 4; i++) {
+    box(-6 - i, -8 + i - hem, 4, 6, ink)
+    box(-5 - i, -8 + i - hem, 3, 4, i === 3 ? palette.b : palette.d)
+  }
   sprite(
     [
-      '....########..',
-      '...#vvvvvvvp#.',
-      '...#vpvvvvvp#.',
-      '..#vppvvvvvp#.',
-      '.#vvppvvvvvl#.',
-      '.#vvvvvppppp#.',
-      '.############.',
+      '...########...',
+      '..#bdcccccdb#.',
+      '..#dccdc#ccd#.',
+      '.#bdccdc#ccd#.',
+      '.#dccdc##ccdb#',
+      '#bdccd##cccd#.',
+      '#dccd##cccdb#.',
+      '######.#####..',
     ],
     -9,
   )
@@ -129,36 +134,34 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
   ctx.translate(0, bob)
   sprite(
     [
-      '.....######...',
-      '...##llpppl#..',
-      '..#ppppppppl#.',
-      '.#ppppp####pl#',
-      '.#pvpp#fffff##',
-      '#pvvv#fffffff#',
-      '#vvvv#ffyffyf#',
-      '#vvvp#ffyffyf#',
-      '.#vvvp#fffff#.',
-      '..#vvvp#####..',
-      '..#rrroooooo#.',
-      '...#rrrrrroy#.',
+      '...###........',
+      '...#bl##......',
+      '..#bdcbl##....',
+      '..#dcccdbl##..',
+      '.#bdccccddb#..',
+      '.#dcccd####b#.',
+      '#bdccd#ffff##.',
+      '#dccd#ffffff#.',
+      '#dccd#ffeffef#',
+      '#cccd#fffffff#',
+      '#cccd#ffffff#.',
+      '.#cccd#####b#.',
+      '.#bddcccdbl#..',
+      '..###bbbd##...',
     ],
-    -18,
+    -20,
   )
-  if (t % 4.3 > 4.14) box(1, -12, 5, 1, '#211629')
-  for (let i = 0; i < 10; i++) {
-    const sy = -8 + Math.sin(t * 4 + i * 0.45) * (1 + i * 0.1)
-    box(-4 - i, sy, 1, 3, i === 8 ? gold : '#d84636')
-    box(-4 - i, sy, 1, 1, '#ff8854')
-  }
+  if (t % 4.3 > 4.14) box(1, -12, 4, 1, palette.f)
   if (lit) {
-    const edge = px < 0 ? 6 : -7
-    box(edge, -13, 1, 3, '#ffbe78')
-    box(edge - Math.sign(edge), -16, 1, 3, '#f88d68')
+    const edge = px * facing < 0 ? 6 : -7
+    box(edge, -12, 1, 2, '#ffd28e')
+    box(edge - Math.sign(edge), -14, 1, 2, '#d77851')
   }
   function arm(dx, dy) {
     line(4, -7, dx, dy, ink)
-    line(4, -6, dx, dy + 1, '#805b91')
-    box(dx - 1, dy - 1, 3, 3, '#ffbf7d')
+    line(4, -6, dx, dy + 1, palette.b)
+    box(dx - 1, dy - 1, 3, 3, ink)
+    box(dx, dy - 1, 2, 2, lit ? '#cc967b' : palette.l)
   }
   if (action === 'wave' && age < 2) {
     const wave = Math.sin((Math.PI * age) / 2)
