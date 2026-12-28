@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 176" preserveAspectRatio="none" shape-rendering="crispEdges">
+ <defs>
+  <g id="belt">
+   <path fill="#261726" d="M0 0h10v41H8v5H2v-5H0z"/>
+   <path fill="#713634" d="M2 0h6v42H2z"/>
+   <path fill="#a95b39" d="M3 0h2v42H3z"/>
+   <path fill="#341e29" d="M4 7h2v2H4zm0 6h2v2H4zm0 6h2v2H4z"/>
+   <path fill="#201524" d="M-2 24h14v14H-2z"/>
+   <path fill="#df8e44" d="M-1 25h12v11H-1z"/>
+   <path fill="#ffdc86" d="M-1 25h12v2H-1zm0 2h2v7H-1z"/>
+   <path fill="#462337" d="M2 28h6v5H2z"/>
+   <path fill="#ffc769" d="M4 30h2v5H4z"/>
+  </g>
+  <g id="strap">
+   <path fill="#191426" d="M26 0H13v4H8v6H4v12H1v36h3v13h3v10h5v10h6v5h10v-9h-5V76h-5V63h-4V24h4V14h8z"/>
+   <path fill="#69333b" d="M22 3h-8v4h-4v7H7v10H4v31h3v13h3v9h5v10h5V76h-4V64h-5V23h4V13h7z"/>
+   <path fill="#b86c46" d="M11 9h3v9h-3zm-4 9h3v27H7zm0 38h4v8H7z"/>
+  </g>
+ </defs>
+ <use href="#strap" y="47"/>
+ <use href="#strap" transform="translate(100 47) scale(-1 1)"/>
+ <path fill="#161322" d="M33 18V7h4V3h5V1h15v3h5v4h3v13h-9V11H42v10z"/>
+ <path fill="#995035" d="M36 16V8h4V5h17v3h5v10h-4V9H40v7z"/>
+ <path fill="#f1ad58" d="M40 5h15v2H40z"/>
+ <!-- Raised lid, padded lining and open top -->
+ <path fill="#191323" d="M17 64V27h4V17h7v-4h43v4h6v7h4v39z"/>
+ <path fill="#a84935" d="M20 56V27h4v-8h7v-3h37v3h6v7h4v30z"/>
+ <path fill="#eb8850" d="M24 29V21h7v-3h38v3H34v3h-7v5z"/>
+ <path fill="#57263a" d="M25 55V32h4v-7h40v6h5v24z"/>
+ <path fill="#311e31" d="M32 30h34v19H32z"/>
+ <path fill="#85423b" d="M34 32h30v2H34zm1 5h23v1H35z"/>
+ <path fill="#ffca72" d="M59 32h4v5h-4z"/>
+ <path fill="#130f22" d="M12 80V50h5v-7h9v-4h43v4h10v5h5v14h4v57h-4v29h-6v7H21v-6h-6V95z"/>
+ <path fill="#853335" d="M17 76V53h4v-6h9v-4h37v3h8v5h5v18h-5v10z"/>
+ <path fill="#24152a" d="M21 70V54h6v-5h41v4h7v16z"/>
+ <!-- Folded field notes tucked into the opening -->
+ <path fill="#ad784a" d="M45 57V45h5v-4h12v4h6v18H45z"/>
+ <path fill="#ffe09a" d="M47 55v-9h5v-3h8v4h6v11H47z"/>
+ <path fill="#bf8454" d="M52 45h2v11h-2zm8 1h1v9h-1z"/>
+ <path fill="#627459" d="M48 52h4v-3h5v5h-9z"/>
+ <!-- Waxed canvas body -->
+ <path fill="#742b37" d="M16 63h64v82h-5v6H22v-5h-5z"/>
+ <path fill="#ba4935" d="M19 65h56v74H21v-8h-2z"/>
+ <path fill="#db633d" d="M23 72h44v48H23z"/>
+ <path fill="#9b3935" d="M26 80h42v5H26zm-5 12h4v23h-4zm45 0h6v41h-6z"/>
+ <path fill="#eb7a42" d="M24 86h42v3H24z"/>
+ <!-- Storm collar -->
+ <path fill="#281525" d="M14 52h11v4h11v3h26v-3h12v-4h9v16h-7v6h-9v5H30v-4H19v-6h-5z"/>
+ <path fill="#b44b39" d="M17 55h6v4h12v3h29v-3h12v-3h4v9h-7v6H64v5H32v-4H22v-5h-5z"/>
+ <path fill="#f1874d" d="M17 55h6v4h12v3h29v-3h12v-3h4v5h-5v3H64v3H34v-2H23v-3h-6z"/>
+ <path fill="#53283a" d="M39 67h19v5h-6v3h-8v-3h-5z"/>
+ <path fill="#ffcf6d" d="M46 65h5v3h3v3h-3v3h-5v-3h-3v-3h3z"/>
+ <!-- Gussets, side straps, right-hand outlet -->
+ <path fill="#191425" d="M9 94h17v46H12v-4H7V98h2zm63-11h14v6h8v43h-6v7H72z"/>
+ <path fill="#87353a" d="M10 99h11v36H11zm66-10h8v5h6v36h-5v6h-9z"/>
+ <path fill="#d56640" d="M10 98h11v11H10zm3 14h4v18h-4zm65-15h11v9H78z"/>
+ <path fill="#ff9e54" d="M10 98h10v3H10zm68-1h10v2H78z"/>
+ <path fill="#2a1828" d="M77 65h5v20h-5zm0 47h13v13H77z"/>
+ <path fill="#29606a" d="M79 114h16v9H79z"/>
+ <path fill="#73b2a3" d="M82 114h13v3H82z"/>
+ <!-- Front pouch -->
+ <path fill="#291527" d="M21 108h5v-5h40v4h6v29h-5v4H25v-4h-4z"/>
+ <path fill="#a43d36" d="M24 110h5v-4h35v3h5v24h-4v4H28v-4h-4z"/>
+ <path fill="#df6739" d="M27 112h38v19H27z"/>
+ <path fill="#f59854" d="M26 110h40v4H26z"/>
+ <path fill="#4c2331" d="M27 115h38v3H27z"/>
+ <path fill="#ffc764" d="M59 116h3v7h-3z"/>
+ <path fill="#b04434" d="M30 121h24v2H30zm0 9h32v2H30z"/>
+ <path fill="#572c37" d="M40 121h11v9H40z"/>
+ <path fill="#ffe0a2" d="M41 128v-2h2v-2h2v2h2v-3h1v2h2v3z"/>
+ <use href="#belt" x="25" y="55"/>
+ <use href="#belt" x="60" y="55"/>
+ <!-- Rolled sleeping pad tied beneath the front pocket -->
+ <path fill="#171526" d="M9 152h4v-6h7v-3h58v3h6v5h5v15h-5v5h-7v3H20v-3h-7v-6H9z"/>
+ <path fill="#215261" d="M13 153h4v-5h61v3h6v14h-5v4H17v-5h-4z"/>
+ <path fill="#338b88" d="M18 148h58v4h4v10H19z"/>
+ <path fill="#73c5ab" d="M19 149h57v4H19z"/>
+ <path fill="#132c42" d="M15 154h4v-3h6v3h3v10H18v-3h-3z"/>
+ <path fill="#64b3a4" d="M17 155h3v-2h4v2h2v7h-7v-5h3v3h2v-4h-7z"/>
+ <path fill="#301c2c" d="M30 141h9v33h-9zm32 0h9v33h-9z"/>
+ <path fill="#8a4133" d="M32 142h5v30h-5zm32 0h5v30h-5z"/>
+ <path fill="#e3a050" d="M31 157h7v7h-7zm32 0h7v7h-7z"/>
+ <path fill="#492536" d="M33 159h3v3h-3zm32 0h3v3h-3z"/>
+</svg>

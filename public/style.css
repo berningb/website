@@ -636,29 +636,30 @@ dialog h2 {
 #work::backdrop {
   background: #101424;
 }
-#blanket {
+#ground {
   position: fixed;
   pointer-events: none;
 }
 .spread {
   min-height: 100%;
-  width: min(82%, 1420px);
+  width: 94%;
   margin: auto;
   display: grid;
-  grid-template-columns: 47fr 53fr;
+  grid-template-columns: 54% 41%;
   align-items: center;
-  gap: 4%;
-  padding: 7vh 0;
+  gap: 1%;
+  padding: 5dvh 0;
 }
 .inventory-bar {
   position: absolute;
   inset: 0 0 auto;
   pointer-events: none;
+  z-index: 4;
 }
 #project-title {
   position: absolute;
-  top: 3vh;
-  left: 8vw;
+  top: 2vh;
+  left: 31vw;
   font-size: clamp(30px, 3.4vw, 58px);
   color: #ffe9ba;
   text-shadow:
@@ -685,7 +686,53 @@ dialog h2 {
 }
 .gear {
   position: relative;
-  height: clamp(480px, 73vh, 860px);
+  height: 90dvh;
+  min-height: 480px;
+}
+.cloth {
+  position: absolute;
+  inset: 0 auto 0 35%;
+  width: 147%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 0 #090e1a70);
+}
+#blanket {
+  z-index: auto;
+}
+.roll {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: clamp(22px, 4vw, 60px);
+  background: linear-gradient(
+    90deg,
+    #0f202b 4%,
+    #203e49 4% 22%,
+    #3c6563 22% 38%,
+    #618782 38% 47%,
+    #386060 47% 72%,
+    #254653 72% 90%,
+    #142f40 90%
+  );
+  border-block: 6px solid #152b37;
+  box-shadow: 5px 6px #08151c66;
+  opacity: 0;
+}
+.night .roll {
+  filter: hue-rotate(44deg) brightness(0.75);
+}
+.roll::before,
+.roll::after {
+  content: '';
+  position: absolute;
+  inset: 6% 0 auto;
+  height: 6px;
+  background: #af9366;
+}
+.roll::after {
+  top: auto;
+  bottom: 6%;
 }
 .gear > img {
   position: absolute;
@@ -693,29 +740,27 @@ dialog h2 {
   pointer-events: none;
 }
 .rucksack {
-  width: 63%;
-  height: auto;
-  max-height: 46%;
-  object-fit: contain;
-  left: -4%;
-  top: 2%;
-  transform: rotate(-8deg);
+  width: 52%;
+  height: 102%;
+  left: -5%;
+  top: -1%;
 }
-.mug {
-  width: 23%;
-  right: 1%;
-  top: 10%;
-  transform: rotate(15deg);
+.mug,
+.compass {
+  width: min(14%, 11vh);
+  left: 73%;
+  top: 15%;
+  transform: rotate(12deg);
 }
 .compass {
-  width: 23%;
-  left: 2%;
-  bottom: 2%;
-  transform: rotate(-17deg);
+  top: auto;
+  bottom: 12%;
+  left: 49%;
+  transform: rotate(-18deg);
 }
 .slots button {
   position: absolute;
-  width: 40%;
+  width: 33%;
   height: auto;
   overflow: visible;
   display: grid;
@@ -727,22 +772,22 @@ dialog h2 {
   color: #fff1c8;
 }
 #slot-hearth {
-  left: 0;
-  top: 47%;
+  left: 41%;
+  top: 12%;
   rotate: -5deg;
 }
 #slot-vortex {
-  right: 0;
-  top: 35%;
+  right: 2%;
+  top: 38%;
   rotate: 4deg;
 }
 #slot-bender {
-  left: 32%;
-  top: 68%;
+  left: 65%;
+  top: 67%;
   rotate: 2deg;
 }
 .slots img {
-  width: clamp(76px, min(10vw, 14vh), 176px);
+  width: clamp(80px, min(12vw, 18vh), 210px);
   filter: drop-shadow(4px 6px #1011249c);
 }
 .slots span {
@@ -866,7 +911,7 @@ dialog h2 {
   .spread {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 32px;
     width: 86%;
     padding: 62px 0 38px;
@@ -880,43 +925,53 @@ dialog h2 {
     right: 4%;
   }
   .gear {
-    width: min(100%, 540px);
-    height: clamp(175px, 25vh, 270px);
+    width: 107%;
+    height: clamp(215px, 32dvh, 380px);
+    min-height: 0;
+  }
+  .cloth {
+    width: 82%;
+    left: 18%;
   }
   .rucksack {
-    width: 42%;
-    height: 56%;
-    left: 1%;
-    top: -3%;
+    width: 32%;
+    left: -1%;
+    height: 104%;
   }
-  .mug {
-    width: 16%;
-    right: 8%;
-    top: 4%;
+  .mug,
+  .compass {
+    width: 12%;
+    left: 36%;
+    top: auto;
+    bottom: 9%;
   }
   .compass {
-    width: 17%;
-    left: 48%;
-    top: 4%;
-  }
-  .slots {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
+    top: 9%;
+    bottom: auto;
+    left: 82%;
   }
   .slots button {
-    position: static;
-    width: 32%;
-    font-size: clamp(16px, 4.4vw, 25px);
-    gap: 5px;
+    font-size: clamp(16px, 4.3vw, 25px);
+    gap: 4px;
+    width: 34%;
   }
   .slots img {
-    width: clamp(48px, 8vh, 88px);
+    width: min(18vw, 9dvh, 108px);
   }
   .slots span {
-    padding: 4px 5px;
+    padding: 3px 5px;
+  }
+  #slot-hearth {
+    left: 30%;
+    top: 7%;
+  }
+  #slot-vortex {
+    right: 6%;
+    top: 31%;
+  }
+  #slot-bender {
+    left: 43%;
+    top: 56%;
   }
   .maps {
     width: min(96%, 480px);
@@ -976,7 +1031,7 @@ dialog h2 {
     padding-bottom: 28px;
   }
   .gear {
-    height: 150px;
+    height: 192px;
   }
   .slots img {
     width: 46px;
@@ -984,9 +1039,7 @@ dialog h2 {
   .slots button {
     gap: 2px;
   }
-  .rucksack {
-    height: 50%;
-  }
+
   .project h3 {
     font-size: 34px;
   }
@@ -1005,10 +1058,10 @@ dialog h2 {
     right: 10px;
   }
   .spread {
-    padding: 74px 0 36px;
+    padding: 6vh 0;
   }
   .gear {
-    height: 440px;
+    height: 88dvh;
   }
   .project .cover {
     max-width: 47vh;
@@ -1022,6 +1075,11 @@ dialog h2 {
 }
 #work.packing .slots button {
   outline: none;
+}
+#work.packing:not(.closing) .project:not([hidden]),
+#work.packing:not(.closing) .project::after {
+  animation-delay: 0.55s;
+  animation-fill-mode: backwards;
 }
 #work.closing .maps {
   opacity: 0;

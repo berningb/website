@@ -14,6 +14,14 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
   }
   ctx.restore()
   drawSeat(ctx, x, y, lit)
+  const exchange = changeProps(t, lit)
+  const away = action === 'fish' || (action === 'wave' && age < 2)
+  if (away) {
+    // Leave both props beside the log while waving or fishing.
+    ctx.save()
+    paintProps(campBrush(ctx, x - 35, y + 1), t, handsAt(0.45, t))
+    ctx.restore()
+  }
   highlight('pack', x - 53, y - 8, (brush) => {
     brush.translate(x - 63, y - 17)
     const colors = {
@@ -43,7 +51,9 @@ function drawCamp(ctx, x, y, t, lit, action, age) {
     Math.min(age, 10 - age) > 0.9 &&
     Math.min(age, 10 - age) < 1.72
   if (!crossing) drawFire()
-  highlight('poe', x, y, (brush) => drawPoe(brush, x, y, t, lit, action, age))
+  highlight('poe', x, y, (brush) =>
+    drawPoe(brush, x, y, t, lit, action, age, exchange),
+  )
   if (crossing) drawFire()
 }
 
@@ -152,7 +162,119 @@ function drawLogs(ctx, x, y, t, lit) {
   }
 }
 
-function drawPoe(ctx, x, y, t, lit, action, age) {
+// The same timeline plays in both directions. Reversing the fire switch
+// changes only the destination, including halfway through a reach.
+let exchangeTime = 0
+let exchangeFrame = 0
+function changeProps(t, lit) {
+  const target = Number(lit)
+  const step = Math.max(0, t - exchangeFrame) / 1.65
+  exchangeFrame = t
+  exchangeTime = reduced.matches
+    ? target
+    : exchangeTime +
+      Math.sign(target - exchangeTime) *
+        Math.min(step, Math.abs(target - exchangeTime))
+  return exchangeTime
+}
+
+function handsAt(phase, t) {
+  function ease(start, end) {
+    const p = Math.max(0, Math.min(1, (phase - start) / (end - start)))
+    return p * p * (3 - 2 * p)
+  }
+  const closed = ease(0, 0.19)
+  const laid = ease(0.17, 0.42)
+  const reaching = ease(0.42, 0.59)
+  const raised = ease(0.59, 0.83)
+  const extended = ease(0.75, 1)
+  const rock = Math.sin(t * 1.25)
+  const gripX = Math.round(8 + 6 * laid - 4 * reaching)
+  const gripY = Math.round(
+    -10 +
+      2 * closed +
+      5 * laid +
+      4 * reaching -
+      11 * raised -
+      extended +
+      rock * extended,
+  )
+  return {
+    gripX,
+    gripY,
+    closed,
+    laid,
+    stickY: Math.round(1 - 11 * raised - extended + rock * extended),
+    tipX: Math.round(22 + 6 * raised + 7 * extended),
+    tipY: Math.round(
+      -5 - 16 * raised - 4 * Math.sin(extended * Math.PI) + 2 * rock * extended,
+    ),
+  }
+}
+
+function paintProps({ box, line, ink }, t, pose) {
+  const { closed, laid, stickY, tipX, tipY } = pose
+  // A resting stick lies across the near bank, clear of the flames.
+  line(19, 0, 19, -4, '#482032')
+  line(19, -2, 21, -4, '#482032')
+  box(20, -1, 1, 2, '#a06142')
+  line(8, stickY + 1, tipX + 4, tipY, '#502735')
+  line(9, stickY, tipX + 3, tipY - 1, '#ffd18b')
+  box(tipX - 3, tipY - 3, 6, 6, '#803d2b')
+  box(tipX - 4, tipY - 2, 8, 4, '#803d2b')
+  box(tipX - 3, tipY - 2, 6, 4, '#fff9dd')
+  box(tipX - 2, tipY - 3, 4, 1, '#fffeee')
+  box(tipX - 2, tipY + 2, 4, 1, '#ffb450')
+  const toasted = Math.round(Math.sin(t * 2.5) + 0.5)
+  box(tipX - 2, tipY + toasted, 2, 1, '#e18d46')
+  box(tipX + 1, tipY + toasted - 1, 1, 1, '#f1bc70')
+
+  // Tilt the closed book flat. The bottom edge rests on the ground by Poe's shoes.
+  const hinge = 12 + Math.round(7 * laid)
+  const base = -7 + Math.round(3 * closed + 5 * laid)
+  const height = 8 - Math.round(4 * laid)
+  const width = 7 + Math.round(3 * laid)
+  const turn = Math.max(0, Math.min(1, ((t % 7) - 5.9) / 0.85))
+  const fold = Math.sin(Math.PI * turn)
+  const page = Math.cos(Math.PI * turn)
+  for (let j = 0; j < 6; j++) {
+    const far = hinge + Math.round(j * (0.65 - closed * 1.6)) - 1
+    const top = base - height + 1 - Math.round(j * 0.55 * (1 - closed))
+    box(far, top, 2, height - 1, ink)
+    box(far, top + 1, 1, height - 3, '#dec49e')
+    box(far, top + 1, 1, 1, '#ffefc1')
+    box(far, top + height - 3, 1, 1, '#427b82')
+    if (fold > 0.01 && closed < 1) {
+      const px = hinge + j * (page > 0 ? 0.65 : 1) * page * (1 - closed)
+      const py = top + 1 - j * fold * 0.48 * (1 - closed)
+      box(px, py, 1, 4, '#e8c79b')
+      box(px, py, 1, 2, '#fff3cf')
+    }
+  }
+  for (let j = 0; j < width; j++) {
+    const edge = Math.round((1 - laid) * (1 - j / width) * 3)
+    const top = base - height - edge + 1
+    const col = hinge - width + j
+    box(col, top - 1, 1, height, ink)
+    box(col, top, 1, 2, '#fff2c8')
+    box(col, top + 2, 1, height - 3, '#275260')
+    box(col, top + 2, 1, 1, '#549698')
+  }
+  box(hinge - 1, base - height + 3, 2, height - 2, ink)
+  box(hinge, base - height + 3, 1, height - 3, '#438689')
+  if (laid < 0.6) box(hinge, base - height + 4, 1, 1, '#ffc273')
+  box(hinge - 4, base - height + 4, 2, 1, '#ffd48a')
+  if (laid > 0.5) {
+    box(hinge - width, base - height, width + 1, 1, '#68b5ad')
+    box(hinge - width, base - height + 1, width, 1, '#275260')
+    box(hinge - width, base, width + 1, 1, ink)
+    box(hinge - 4, base - 2, 1, 2, '#be5046')
+  } else {
+    box(hinge - 2, base, 1, 3, '#be5046')
+  }
+}
+
+function drawPoe(ctx, x, y, t, lit, action, age, exchange = Number(lit)) {
   const { box, line, ink } = campBrush(ctx, x, y)
   // Keep the same foot positions at each end of the walk.
   const fishing = action === 'fish'
@@ -210,7 +332,15 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
     box(foot + 1, cuff + 1, 2, 1, palette.w)
     box(foot - 1, cuff + 2, 5, 1, palette.w)
   }
-  ctx.translate(0, py)
+  const seated = action === 'idle' || (action === 'wave' && age >= 2)
+  const pose = seated ? handsAt(exchange, t) : null
+  const lean = seated
+    ? Math.round(
+        2 * Math.sin(Math.PI * pose.laid) +
+          2 * Math.sin(Math.PI * exchange) ** 4,
+      )
+    : 0
+  ctx.translate(lean, py)
   sprite(
     [
       '..#####.......',
@@ -228,7 +358,7 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
     ],
     -18,
   )
-  const reading = standing === 0 && !lit && !(action === 'wave' && age < 2)
+  const reading = seated && exchange < 0.7
   const bob = Math.sin(t * 2.6) > 0.74 ? -1 : 0
   ctx.translate(reading ? 1 : 0, bob + Number(reading))
   sprite(
@@ -310,62 +440,16 @@ function drawPoe(ctx, x, y, t, lit, action, age) {
       box(hook + 3, surface, 2, 5, '#36a9bb')
       box(hook - 1, surface + 2, 1, 1, ink)
     }
-  } else if (standing === 0 && lit) {
-    // The stick pivots in Poe's hand. Keep its tip just above the tallest flame.
-    const turn = t * 2.5
-    const tipY = -21 + Math.round(2 * Math.sin(turn * 0.5))
-    const handY = -11 + Math.round(Math.sin(turn * 0.5))
-    arm(10, handY)
-    line(8, handY + 1, 39, tipY - 1, '#502735')
-    line(9, handY, 38, tipY - 2, '#ffd18b')
-    box(10, handY, 2, 2, '#ffa865')
-    box(32, tipY - 3, 6, 6, '#803d2b')
-    box(31, tipY - 2, 8, 4, '#803d2b')
-    box(32, tipY - 2, 6, 4, '#fff9dd')
-    box(33, tipY - 3, 4, 1, '#fffeee')
-    box(33, tipY + 2, 4, 1, '#ffb450')
-    const toasted = Math.round(Math.sin(turn) + 0.5)
-    box(33, tipY + toasted, 2, 1, '#e18d46')
-    box(36, tipY + toasted - 1, 1, 1, '#f1bc70')
-  } else if (standing === 0) {
-    // Three-quarter view. The near cover hides most of the page block.
-    arm(8, -10)
-    const turn = Math.max(0, Math.min(1, ((t % 7) - 5.9) / 0.85))
-    const fold = Math.sin(Math.PI * turn)
-    const page = Math.cos(Math.PI * turn)
-    for (let j = 0; j < 6; j++) {
-      const height = Math.round(j * 0.55)
-      const far = 12 + Math.round(j * 0.65)
-      box(far, -14 - height, 2, 7, ink)
-      box(far, -13 - height, 1, 5, '#dec49e')
-      box(far, -13 - height, 1, 1, '#ffefc1')
-      box(far, -9 - height, 1, 1, '#427b82')
-      if (fold > 0.01) {
-        const px = 12 + j * (page > 0 ? 0.65 : 1) * page
-        const py = -13 - height - j * fold * 0.48
-        box(px, py, 1, 4, '#e8c79b')
-        box(px, py, 1, 2, '#fff3cf')
-      }
+  } else if (seated) {
+    arm(pose.gripX - lean, pose.gripY)
+    ctx.translate(-lean, 0)
+    paintProps({ box, line, ink }, t, pose)
+    box(pose.gripX, pose.gripY, 2, 2, lit ? '#ffa865' : palette.s)
+    if (pose.laid < 0.95) {
+      const reach = Math.round(14 - 2 * pose.closed + pose.laid * 5)
+      box(reach, -11 + Math.round(8 * pose.laid), 2, 2, palette.r)
+      box(reach, -11 + Math.round(8 * pose.laid), 1, 1, palette.s)
     }
-    box(16, -17, 1, 6, '#265061')
-    for (let j = 0; j <= 6; j++) {
-      const top = -16 + Math.round(j * 0.43)
-      const shift = Math.floor(j / 3)
-      box(5 + j, top - 1, 1, 8, ink)
-      box(5 + j, top, 1, 2, '#fff2c8')
-      box(5 + j, top + 2, 1, 5, '#275260')
-      box(5 + j, top + 2, 1, 1, '#549698')
-      box(5 + j, -9 + shift, 1, 1, ink)
-    }
-    box(11, -12, 2, 6, ink)
-    box(12, -12, 1, 5, '#438689')
-    box(12, -11, 1, 1, '#ffc273')
-    box(12, -8, 1, 1, '#ffc273')
-    box(8, -11, 2, 1, '#ffd48a')
-    box(6, -10, 2, 2, palette.s)
-    box(14, -11, 2, 2, palette.r)
-    box(14, -11, 1, 1, palette.s)
-    box(10, -7, 1, 3, '#be5046')
   } else {
     arm(5 - 3 * step, -7 - 3 * (1 - standing))
   }

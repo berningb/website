@@ -19,20 +19,50 @@
     ...slots,
     inventory.querySelector('.compass'),
   ]
+  const duration = 1180
+  const timing = (delay, ms) => ({
+    delay,
+    duration: ms,
+    endDelay: duration - delay - ms,
+    fill: 'both',
+  })
   let flights = []
   let transition = 0
 
   // Measure the actual pocket and resting positions on either blanket layout.
   function flyItems() {
     const pocket = bag.getBoundingClientRect()
-    const originX = pocket.left + pocket.width * 0.5
-    const originY = pocket.top + pocket.height * 0.41
-    return gear.flatMap((item, i) => {
+    const originX = pocket.left + pocket.width * 0.84
+    const cloth = field('blanket')
+    const bounds = cloth.getBoundingClientRect()
+    const start = Math.max(0, originX - bounds.left)
+    const roll = inventory.querySelector('.roll')
+    const sweep = { ...timing(0, 680), easing: 'cubic-bezier(.4,0,.2,1)' }
+    const blanket = cloth.animate(
+      [
+        { clipPath: 'inset(0 ' + (bounds.width - start) + 'px 0 0)' },
+        { clipPath: 'inset(0 0px 0 0)' },
+      ],
+      sweep,
+    )
+    const edge = roll.animate(
+      [
+        { translate: start - bounds.width + 'px 0', opacity: 1 },
+        { opacity: 1, offset: 0.8 },
+        { translate: '0px 0', opacity: 0 },
+      ],
+      sweep,
+    )
+    const map = inventory
+      .querySelector('.maps')
+      .animate([{ opacity: 0 }, { opacity: 1 }], timing(530, 110))
+    const items = gear.flatMap((item, i) => {
       const rect = item.getBoundingClientRect()
-      const dx = originX - rect.left - rect.width / 2
+      const dx = pocket.left + pocket.width * 0.49 - rect.left - rect.width / 2
+      const originY = pocket.top + pocket.height * 0.3
       const dy = originY - rect.top - rect.height / 2
       const lift = Math.min(100, innerHeight * 0.105, originY * 0.46)
-      const delay = i * 65
+      const delay = 360 + i * 60
       const spin = i % 2 ? -23 : 26
       const flight = item.animate(
         [
@@ -69,9 +99,7 @@
           },
         ],
         {
-          duration: 540,
-          delay,
-          fill: 'both',
+          ...timing(delay, 540),
           easing: 'cubic-bezier(.26,.54,.44,1)',
         },
       )
@@ -79,13 +107,13 @@
       if (!label) return [flight]
       return [
         flight,
-        label.animate([{ opacity: 0 }, { opacity: 1 }], {
-          delay: delay + 410,
-          duration: 140,
-          fill: 'both',
-        }),
+        label.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          timing(delay + 410, 140),
+        ),
       ]
     })
+    return [blanket, edge, map, ...items]
   }
 
   async function pack(closing) {
@@ -96,11 +124,11 @@
     if (!reduced.matches) {
       if (!flights.length) {
         flights = flyItems()
-        if (closing) for (const anim of flights) anim.currentTime = 810
+        if (closing) for (const anim of flights) anim.currentTime = duration
       }
       if (closing)
         for (const anim of flights) {
-          anim.playbackRate = -1.25
+          anim.playbackRate = -1.55
           anim.play()
         }
       await Promise.allSettled(flights.map((anim) => anim.finished))
@@ -116,6 +144,7 @@
     trigger.onclick = () => {
       inventory.showModal()
       inventory.scrollTop = 0
+      drawBlanket(field('blanket'), night)
       select(slots.find((slot) => slot.tabIndex === 0))
       pack(false)
     }

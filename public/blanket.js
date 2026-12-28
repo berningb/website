@@ -1,5 +1,5 @@
 // Low-resolution overhead campsite, drawn once per layout.
-function drawBlanket(canvas, dark) {
+function drawGround(canvas, dark) {
   const scale = Math.max(2, Math.round(innerWidth / 445))
   const w = (canvas.width = Math.round(canvas.clientWidth / scale))
   const h = (canvas.height = Math.round(canvas.clientHeight / scale))
@@ -26,53 +26,6 @@ function drawBlanket(canvas, dark) {
       box(x + 1, y + 2, 1, 2, greens[2])
     }
   }
-  const mat = dark
-    ? ['#111629', '#172239', '#24314a', '#354767', '#658090']
-    : ['#142330', '#1c3640', '#254850', '#345b5d', '#759489']
-  const mx = Math.round(w * 0.046),
-    my = Math.round(h * 0.054)
-  // Stitched bindings, faded checks and brass corner eyelets.
-  for (let y = 0; y < h; y++) {
-    const tilt = Math.round((y - h / 2) * 0.042)
-    const left = mx + tilt,
-      right = w - mx + tilt
-    for (let x = left; x < right; x++) {
-      const top = my - Math.round((x - w / 2) * 0.027)
-      const d = Math.min(
-        x - left,
-        right - 1 - x,
-        y - top,
-        h - 1 - 2 * my - (y - top),
-      )
-      if (d < 0) continue
-      const plaid = x % 36 < 3 || y % 36 < 3
-      const weave = (x * 3 + y) % 7 === 0
-      const color =
-        d < 1
-          ? 0
-          : d < 3
-            ? 3
-            : d === 4 && (x + y) % 5 < 3
-              ? 4
-              : d < 6
-                ? 1
-                : plaid
-                  ? 1
-                  : weave
-                    ? 3
-                    : 2
-      box(x, y, 1, 1, mat[color])
-    }
-  }
-  for (const sx of [-1, 1])
-    for (const sy of [-1, 1]) {
-      const x = w / 2 + sx * (w / 2 - mx - 10) + sy * h * 0.019
-      const y = h / 2 + sy * (h / 2 - my - 10) - sx * w * 0.012
-      box(x - 3, y - 2, 7, 6, '#15202b')
-      box(x - 2, y - 3, 5, 6, '#cf8b51')
-      box(x - 3, y - 2, 7, 4, '#dbab6e')
-      box(x - 1, y - 1, 3, 3, '#1a2532')
-    }
   for (let i = 0; i < 110; i++) {
     const x = rand() * w,
       y = rand() * h
@@ -110,5 +63,65 @@ function drawBlanket(canvas, dark) {
         }
       }
       ctx.restore()
+    }
+}
+
+// Draw the weave separately so the ground stays still as the cloth opens.
+function drawBlanket(canvas, dark) {
+  drawGround(field('ground'), dark)
+  const scale = Math.max(2, Math.round(innerWidth / 445))
+  const w = (canvas.width = Math.ceil(canvas.clientWidth / scale))
+  const h = (canvas.height = Math.ceil(canvas.clientHeight / scale))
+  const ctx = canvas.getContext('2d')
+  function box(x, y, a, b, c) {
+    ctx.fillStyle = c
+    ctx.fillRect(Math.round(x), Math.round(y), a, b)
+  }
+  const mat = dark
+    ? ['#111629', '#172239', '#24314a', '#354767', '#658090']
+    : ['#142330', '#1c3640', '#254850', '#345b5d', '#759489']
+  const mx = 0,
+    my = 0
+  // Stitched bindings, faded checks and brass corner eyelets.
+  for (let y = 0; y < h; y++) {
+    const tilt = 0
+    const left = mx + tilt,
+      right = w - mx + tilt
+    for (let x = left; x < right; x++) {
+      const top = my
+      const d = Math.min(
+        x - left,
+        right - 1 - x,
+        y - top,
+        h - 1 - 2 * my - (y - top),
+      )
+      if (d < 0) continue
+      const plaid = x % 36 < 3 || y % 36 < 3
+      const weave = (x * 3 + y) % 7 === 0
+      const color =
+        d < 1
+          ? 0
+          : d < 3
+            ? 3
+            : d === 4 && (x + y) % 5 < 3
+              ? 4
+              : d < 6
+                ? 1
+                : plaid
+                  ? 1
+                  : weave
+                    ? 3
+                    : 2
+      box(x, y, 1, 1, mat[color])
+    }
+  }
+  for (const sx of [-1, 1])
+    for (const sy of [-1, 1]) {
+      const x = w / 2 + sx * (w / 2 - mx - 10)
+      const y = h / 2 + sy * (h / 2 - my - 10)
+      box(x - 3, y - 2, 7, 6, '#15202b')
+      box(x - 2, y - 3, 5, 6, '#cf8b51')
+      box(x - 3, y - 2, 7, 4, '#dbab6e')
+      box(x - 1, y - 1, 3, 3, '#1a2532')
     }
 }
