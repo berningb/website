@@ -3,7 +3,7 @@ const field = (id) => document.getElementById(id)
 const weather = field('weather')
 const season = field('season')
 const secrets = {
-  treasure: ['Search all four projects', 'Treasure hunter'],
+  treasure: ['Search every project', 'Treasure hunter'],
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
@@ -486,7 +486,8 @@ function prepareCover(cover) {
   layer.setAttribute('aria-hidden', 'true')
   cover.append(layer)
   const brush = layer.getContext('2d')
-  if (cover.closest('.fish')) {
+  if (cover.closest('.fish, .isles')) {
+    const paint = cover.closest('.isles') ? paintIslesCover : paintFishCover
     const touch = matchMedia('(hover: none), (pointer: coarse)')
     let elapsed = 0
     let previous = 0
@@ -497,7 +498,7 @@ function prepareCover(cover) {
       if (playing && !reduced.matches)
         elapsed += Math.max(0, Math.min(0.1, t - previous))
       previous = t
-      paintFishCover(brush, elapsed, phase, current)
+      paint(brush, elapsed, phase, current)
       atmosphere(brush, t, 240, 135, current)
     }
   }

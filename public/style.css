@@ -207,6 +207,7 @@ img {
   background: url(/vortex-strip.png) top center / 100% 3200% no-repeat;
   image-rendering: pixelated;
 }
+.isles .cover,
 .fish .cover {
   background: #174557;
   --cycle: 0s;

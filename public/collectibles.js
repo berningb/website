@@ -10,6 +10,14 @@
         '<path fill="#ffba62" d="M8 1h2v3h2v3h2v4h-2v3H6v-2H4V8h2V5h2z"/><path fill="#fff0a6" d="M8 4h2v3h2v3h-2v2H8v-2H6V8h2z"/>',
     },
     {
+      project: 'isles',
+      name: 'Clan silver',
+      x: '62%',
+      y: '80%',
+      shape:
+        '<path fill="#8396bc" d="M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z"/><path fill="#eefaff" d="M5 3h6v2h2v5h-2v2H5v-2H3V5h2z"/><path fill="#7288a5" d="M8 4l3 4-3 3-3-3z"/>',
+    },
+    {
       project: 'fish',
       name: 'Pond pearl',
       x: '69%',
