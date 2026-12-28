@@ -71,6 +71,9 @@ nav {
   gap: clamp(10px, 2vw, 34px);
 }
 nav {
+  position: absolute;
+  top: 18px;
+  right: 5%;
   pointer-events: auto;
   gap: 4px;
 }
@@ -335,7 +338,7 @@ small {
 }
 #climate {
   top: 18px;
-  right: 5%;
+  right: calc(5% + 52px);
   background: var(--control);
   border-radius: 50%;
   display: grid;
@@ -344,6 +347,34 @@ small {
 .spot {
   transform: translate(-50%, -50%);
   background: transparent;
+}
+#bottle {
+  width: 112px;
+  height: 78px;
+  transform: translate(-50%, calc(-100% + 22px));
+}
+#bottle span {
+  position: absolute;
+  inset: 2px 2px auto;
+  background: #201833;
+  color: #fff2ce;
+  border: 2px solid #ffc184;
+  border-radius: 8px;
+  font: 21px/26px Jersey;
+  white-space: nowrap;
+  box-shadow: 0 3px #28183880;
+}
+#bottle span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top: 7px solid #ffc184;
+}
+#bottle:is(:hover, :focus-visible) span {
+  background: #ffc184;
+  color: #201833;
 }
 #discovery {
   left: 6%;
