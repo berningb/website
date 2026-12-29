@@ -13,7 +13,7 @@ async function refreshProjects() {
     const response = await fetch("/api/projects", { cache: "no-store" });
     if (!response.ok) return;
     const updates = await response.json();
-    for (const project of ["prison", "colony", "hearth", "pixel", "isles", "fish", "vortex", "bender"]) {
+    for (const project of ["front", "prison", "colony", "hearth", "pixel", "isles", "fish", "vortex", "bender"]) {
       const timestamp = updates[project];
       if (!Number.isFinite(timestamp)) continue;
       const date = document.querySelector("." + project + " time");
