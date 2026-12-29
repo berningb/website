@@ -493,8 +493,9 @@ function prepareCover(cover) {
   layer.setAttribute('aria-hidden', 'true')
   cover.append(layer)
   const brush = layer.getContext('2d')
-  if (cover.closest('.fish, .isles, .pixel, .colony')) {
-    const paint = cover.closest('.colony') ? paintColonyCover
+  if (cover.closest('.fish, .isles, .pixel, .colony, .prison')) {
+    const paint = cover.closest('.prison') ? paintPrisonCover
+      : cover.closest('.colony') ? paintColonyCover
       : cover.closest('.pixel') ? paintPixelCover
       : cover.closest('.isles') ? paintIslesCover : paintFishCover
     const touch = matchMedia('(hover: none), (pointer: coarse)')

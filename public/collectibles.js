@@ -2,6 +2,14 @@
   const storageKey = 'poe-hidden-keepsakes'
   const keepsakes = [
     {
+      project: 'prison',
+      name: 'Warden’s key',
+      x: '69%',
+      y: '71%',
+      shape:
+        '<path fill="#ffc54f" fill-rule="evenodd" d="M9 1h5v2h2v5h-2v2h-5l-2 2 2 2-2 2-2-2-2 2-3-3 7-7V3h2zM10 4v3h3V4z"/><path fill="#fff5b5" d="M9 2h5v1H9zM2 12l6-6 1 1-6 6z"/>',
+    },
+    {
       project: 'colony',
       name: 'Golden acorn',
       x: '73%',
