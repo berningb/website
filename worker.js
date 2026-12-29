@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const repositories = {
+  "berningb/pixel-hearth": "colony",
   "berningb/hearth": "hearth",
   "berningb/age-of-pixel": "pixel",
   "berningb/misty-isles": "isles",
