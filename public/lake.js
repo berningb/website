@@ -7,7 +7,7 @@ const secrets = {
   fossil: ['Unearth a fossil', 'Fossil hunter'],
   gem: ['Tap the purple crystal', 'Crystal collector'],
   chest: ['Open the buried chest', 'Deep digger'],
-  treasure: ['Search every project', 'Treasure hunter'],
+  treasure: ['Search every game', 'Treasure hunter'],
   fire: ['Light the fire', 'Keeper of the flame'],
   wave: ['Say hello to Poe', 'A friendly face'],
   fish: ['Visit Poe again', 'Catch of the day'],
