@@ -365,7 +365,7 @@ small {
 #pack span {
   bottom: calc(100% + 20px);
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 541px) {
   #pack span {
     top: calc(100% + 9px);
     bottom: auto;
@@ -1043,4 +1043,43 @@ body {
 @media (max-width: 760px) {
   .dig { display: flex; justify-content: space-evenly; margin-top: 30px; }
   .dig button { position: relative; inset: auto !important; translate: none; width: 54px; }
+}
+
+.action-label { display: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  body > header {
+    height: 100svh;
+    min-height: 360px;
+  }
+  .spot span {
+    line-height: 36px;
+    touch-action: manipulation;
+  }
+  .actions { gap: 10px; }
+  .actions a:first-child {
+    flex: 1;
+    font: 600 16px Space, sans-serif;
+    gap: 8px;
+  }
+  .action-label { display: inline; }
+  dialog {
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+  }
+  dialog:not(#diary) { padding: 18px; }
+  dialog select { font-size: 16px; min-height: 44px; }
+  .project h3 { overflow-wrap: anywhere; }
+}
+@media (max-width: 760px) {
+  .wall { max-width: 4vw; }
+  .project h3 { font-size: clamp(34px, 10vw, 44px); }
+  .project p { margin: 14px 0 20px; }
+  .project .updated { margin-top: 12px; }
+}
+@media (max-height: 540px) and (max-width: 1024px) {
+  #pack span { bottom: calc(100% + 6px); }
+  .intro { top: 7%; }
+  h1 { font-size: min(25svh, 32vw); }
+  .intro p { font-size: 16px; max-width: 14em; }
+  .unpack { --bar: 64px; }
 }
