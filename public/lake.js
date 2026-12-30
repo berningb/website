@@ -493,9 +493,10 @@ function prepareCover(cover) {
   layer.setAttribute('aria-hidden', 'true')
   cover.append(layer)
   const brush = layer.getContext('2d')
-  if (cover.closest('.holdout, .wirebound, .fish, .isles, .pixel, .colony, .front, .prison')) {
+  if (cover.closest('.backpack, .holdout, .wirebound, .fish, .isles, .pixel, .colony, .front, .prison')) {
     const wirebound = cover.closest('.wirebound')
     const paint = wirebound ? paintWireboundCover
+      : cover.closest('.backpack') ? paintBackpackCover
       : cover.closest('.holdout') ? paintHoldoutCover
       : cover.closest('.front') ? paintFrontCover
       : cover.closest('.prison') ? paintPrisonCover
@@ -513,7 +514,7 @@ function prepareCover(cover) {
         elapsed += Math.max(0, Math.min(0.1, t - previous))
       previous = t
       paint(brush, elapsed, phase, current)
-      if (!wirebound) atmosphere(brush, t, 240, 135, current)
+      if (!wirebound && paint !== paintBackpackCover) atmosphere(brush, t, 240, 135, current)
     }
   }
   const hearth = cover.closest('.hearth')
