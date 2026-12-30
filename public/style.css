@@ -211,6 +211,7 @@ img {
   image-rendering: pixelated;
 }
 .wirebound .cover,
+.cards .cover,
 .backpack .cover,
 .holdout .cover,
 .front .cover,
