@@ -238,6 +238,13 @@ function buildScene(night, ctx) {
       const x = ((cloud.x + t * cloud.speed + w * 0.2) % (w * 1.2)) - w * 0.2
       rect(x, cloud.y, cloud.length, 1, night ? '#7773b277' : '#ffac8377')
     }
+    // Distant weather sits behind the birds, shoreline and camp.
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 0, w, coast)
+    ctx.clip()
+    atmosphere(ctx, t, w, coast, seasonName())
+    ctx.restore()
     const silhouette = night ? '#090a20' : '#321d44'
     for (let i = 0; i < 5; i++) {
       const x = w + 6 - ((t * 10 + w * 0.13 + i * 10) % (w + 64))

@@ -393,7 +393,6 @@ function lake(t) {
     burning,
     seasonNow,
   )
-  atmosphere(ctx, t, w, h, seasonNow)
 }
 function atmosphere(ctx, t, w, h, seasonNow) {
   const fade = reduced.matches
@@ -432,7 +431,7 @@ function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
       const mist = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
       mist.addColorStop(0, type === 'Fog' ? '#ddedff99' : '#8895c66b')
       mist.addColorStop(1, '#cad6ff00')
-      ctx.globalAlpha = fade * 0.55
+      ctx.globalAlpha = fade * 0.32
       ctx.fillStyle = mist
       ctx.fillRect(-1, -1, 2, 2)
       ctx.restore()
@@ -460,20 +459,20 @@ function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
     Autumn: '#ffa95c',
     Winter: '#e8faff',
   }[seasonNow]
-  for (let i = 0; i < w * 0.35; i++) {
-    const particle = i < w * 0.035
+  for (let i = 0; i < w * 0.22; i++) {
+    const particle = i < w * 0.018
     if (!rain && !snow && !particle) break
-    const fall = rain && !particle ? 170 : 9 + (i % 11)
+    const fall = rain && !particle ? 95 : 5 + (i % 7)
     const x =
       (i * 73.3 + t * (rain && !particle ? -28 : 3) + Math.sin(t + i) * 4) % w
     const y = (i * 47.7 + t * fall) % h
-    ctx.globalAlpha = particle ? opacity * 0.45 : fade * 0.32
+    ctx.globalAlpha = particle ? opacity * 0.28 : fade * 0.22
     ctx.fillStyle = particle ? color : '#daecff'
     ctx.fillRect(
       Math.floor((x + w) % w),
       Math.floor(y),
       particle && seasonNow !== 'Winter' ? 2 : 1,
-      rain && !particle ? 4 : 1,
+      rain && !particle ? 3 : 1,
     )
   }
   ctx.restore()
