@@ -210,11 +210,7 @@ img {
   background: url(/vortex-strip.png) top center / 100% 3200% no-repeat;
   image-rendering: pixelated;
 }
-.wirebound .cover {
-  background: url(/wirebound.jpg) center / cover no-repeat;
-  image-rendering: auto;
-  --cycle: 0s;
-}
+.wirebound .cover,
 .front .cover,
 .prison .cover,
 .colony .cover,
