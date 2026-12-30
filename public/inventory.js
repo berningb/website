@@ -16,6 +16,40 @@
   let cards = [...sections[active].children]
   let reveal = []
   let lid = null
+  function paintSidePocket(open) {
+    const depth = Math.round(open * 6)
+    if (!depth) return
+    const edge = '#170f24'
+    const box = (x, y, w, h, color) => {
+      ink.fillStyle = color
+      ink.fillRect(x, y, w, h)
+    }
+    const width = 3 + depth
+    box(17, 8, width, 9, edge)
+    box(18, 9, width - 2, 2, '#492136')
+    // Raise a steel wrench through the expanding side pouch.
+    const lift = Math.round(clamp((open - 0.4) / 0.6) * 11)
+    if (lift) {
+      const y = 11 - lift
+      ink.save()
+      ink.beginPath()
+      ink.rect(17, y, 11, lift)
+      ink.clip()
+      box(19, y, 3, 6, edge)
+      box(23, y, 3, 6, edge)
+      box(20, y + 3, 5, 9, edge)
+      box(20, y + 1, 1, 4, '#fff4d1')
+      box(24, y + 1, 1, 4, '#91b7ce')
+      box(21, y + 4, 3, 2, '#d3eff7')
+      box(21, y + 6, 3, 6, '#60839f')
+      box(21, y + 6, 1, 6, '#d3eff7')
+      ink.restore()
+    }
+    box(18, 11, width - 2, 5, '#793039')
+    box(18, 11, width - 2, 1, '#ffb760')
+    box(18, 12, width - 3, 3, '#bf4635')
+    box(18 + Math.floor(depth / 2), 12, 1, 2, '#ffe397')
+  }
   function paintFrontPocket(open) {
     const depth = Math.round(open * 3)
     if (!depth) return
@@ -122,8 +156,9 @@
       : clamp(y / Math.max(1, panels[0].from - 65))
     const travel = ease(fall)
     const skills = cards[0] === overview && travel === 1
-    const open = lid ?? (skills ? 1 : openingAt(y))
-    const mainLid = skills ? 0 : open
+    const tools = sections[active].id === 'tools' && travel === 1
+    const open = lid ?? (skills || tools ? 1 : openingAt(y))
+    const mainLid = skills || tools ? 0 : open
     const scale = (start.width * 24) / 18 / end.width
     const dx = (start.x - end.x) * (1 - travel)
     const dy =
@@ -134,6 +169,7 @@
     ink.clearRect(-8, -8, 36, 34)
     paintPack(ink, burning, mainLid, 1 - travel)
     if (skills) paintFrontPocket(open)
+    if (tools) paintSidePocket(open)
     sprite.style.transform = pose(dx, dy, 0, size)
 
     cards.forEach((card, i) => {
@@ -171,7 +207,8 @@
     let elapsed = 0
     const initialY = scrollY
     const skills = cards[0] === overview
-    const initialLid = skills ? 1 : openingAt(initialY)
+    const pocket = skills || sections[active].id === 'tools'
+    const initialLid = pocket ? 1 : openingAt(initialY)
     const visible = panels
       .map((p, i) => i)
       .filter((i) => {
@@ -185,11 +222,11 @@
     // Drain while the flap lifts, before the overview leaves its slot.
     const drain = packing && cards[0] === overview && visible.includes(0) ? 115 : 0
     const flapTime = Math.max(drain, 85 * (1 - initialLid))
-    const cardTime = unpack && cards[0] === overview ? 440 : unpack ? 155 : 130
+    const cardTime = pocket ? (unpack ? 440 : 320) : unpack ? 155 : 130
     const gap = 22
     const interval = cardTime + gap
     const flight = Math.max(0, visible.length * interval - gap)
-    const seamTime = skills ? 0 : 150
+    const seamTime = pocket ? 0 : 150
     const total = flight + flapTime + seamTime
     return new Promise((resolve) => {
       function step(now) {
@@ -200,7 +237,7 @@
         const moving = unpack ? elapsed - seamTime : elapsed - flapTime
         const flap = unpack ? total - elapsed : elapsed
         const seam = unpack ? elapsed : total - elapsed
-        lid = skills
+        lid = pocket
           ? ease(clamp(seam / 320))
           : ease(clamp(seam / seamTime)) *
             (initialLid + (1 - initialLid) * ease(clamp(flap / Math.max(1, flapTime))))

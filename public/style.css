@@ -700,6 +700,8 @@ body {
   overflow-x: clip;
 }
 #work {
+  /* Short tabs still need enough scroll range to keep the backpack pinned. */
+  min-height: 100dvh;
   width: min(88%, 1180px);
   margin: auto;
   --bar: clamp(80px, 13svh, 114px);
