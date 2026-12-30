@@ -493,9 +493,10 @@ function prepareCover(cover) {
   layer.setAttribute('aria-hidden', 'true')
   cover.append(layer)
   const brush = layer.getContext('2d')
-  if (cover.closest('.wirebound, .fish, .isles, .pixel, .colony, .front, .prison')) {
+  if (cover.closest('.holdout, .wirebound, .fish, .isles, .pixel, .colony, .front, .prison')) {
     const wirebound = cover.closest('.wirebound')
     const paint = wirebound ? paintWireboundCover
+      : cover.closest('.holdout') ? paintHoldoutCover
       : cover.closest('.front') ? paintFrontCover
       : cover.closest('.prison') ? paintPrisonCover
       : cover.closest('.colony') ? paintColonyCover
