@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const repositories = {
+  "berningb/wirebound": "wirebound",
   "berningb/pixel-front": "front",
   "berningb/pixel-penitentiary": "prison",
   "berningb/pixel-hearth": "colony",

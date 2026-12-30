@@ -210,6 +210,11 @@ img {
   background: url(/vortex-strip.png) top center / 100% 3200% no-repeat;
   image-rendering: pixelated;
 }
+.wirebound .cover {
+  background: url(/wirebound.jpg) center / cover no-repeat;
+  image-rendering: auto;
+  --cycle: 0s;
+}
 .front .cover,
 .prison .cover,
 .colony .cover,
@@ -884,13 +889,13 @@ body {
 @media (max-width: 760px) {
   .unpack {
     --bar: 82px;
-    gap: 8vw;
+    gap: 4vw;
   }
   .unpack [role='tablist'] {
-    gap: 6vw;
+    gap: 4vw;
   }
   .unpack [role='tab'] {
-    font-size: clamp(31px, 9.5vw, 46px);
+    font-size: clamp(24px, 8vw, 46px);
   }
   .project.skill { display: grid; grid-template-columns: 1fr; }
   .languages { font-size: 15px; }
