@@ -432,7 +432,7 @@ function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
       const mist = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
       mist.addColorStop(0, type === 'Fog' ? '#ddedff99' : '#8895c66b')
       mist.addColorStop(1, '#cad6ff00')
-      ctx.globalAlpha = fade
+      ctx.globalAlpha = fade * 0.55
       ctx.fillStyle = mist
       ctx.fillRect(-1, -1, 2, 2)
       ctx.restore()
@@ -441,7 +441,7 @@ function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
   if (type === 'Storm' && !reduced.matches) {
     const bolt = t % 11
     if (bolt < 0.65) {
-      ctx.globalAlpha = fade * (1 - bolt / 0.65)
+      ctx.globalAlpha = fade * 0.6 * (1 - bolt / 0.65)
       ctx.fillStyle = '#dadfff'
       for (let i = 0; i < h * 0.25; i++)
         ctx.fillRect(
@@ -460,20 +460,20 @@ function paintWeather(ctx, t, w, h, seasonNow, mode, opacity) {
     Autumn: '#ffa95c',
     Winter: '#e8faff',
   }[seasonNow]
-  for (let i = 0; i < w * 0.56; i++) {
-    const particle = i < w * 0.055
+  for (let i = 0; i < w * 0.35; i++) {
+    const particle = i < w * 0.035
     if (!rain && !snow && !particle) break
     const fall = rain && !particle ? 170 : 9 + (i % 11)
     const x =
       (i * 73.3 + t * (rain && !particle ? -28 : 3) + Math.sin(t + i) * 4) % w
     const y = (i * 47.7 + t * fall) % h
-    ctx.globalAlpha = particle ? opacity * 0.7 : fade * 0.47
+    ctx.globalAlpha = particle ? opacity * 0.45 : fade * 0.32
     ctx.fillStyle = particle ? color : '#daecff'
     ctx.fillRect(
       Math.floor((x + w) % w),
       Math.floor(y),
       particle && seasonNow !== 'Winter' ? 2 : 1,
-      rain && !particle ? 6 : 1,
+      rain && !particle ? 4 : 1,
     )
   }
   ctx.restore()
@@ -517,7 +517,6 @@ function prepareCover(cover) {
         elapsed += Math.max(0, Math.min(0.1, t - previous))
       previous = t
       paint(brush, elapsed, phase, current)
-      if (!wirebound && !backpack && !deck) atmosphere(brush, t, 240, 135, current)
     }
   }
   const hearth = cover.closest('.hearth')
@@ -587,19 +586,6 @@ function prepareCover(cover) {
   return (t, current) => {
     brush.clearRect(0, 0, 240, 135)
     artwork(brush, current + '/' + (night ? 'night' : 'sunset'))
-    const winter = current === 'Winter'
-    const colors = coverColors[current]
-    for (let i = 0; i < 15; i++) {
-      const x = Math.floor((i * 67 + t * 6 + 4 * Math.sin(t + i)) % 240)
-      const y = Math.floor((i * 39 + t * (5 + (i % 7))) % 135)
-      brush.fillStyle = colors[i % 2]
-      brush.globalAlpha = 0.65 + 0.3 * Math.sin(t * 2 + i)
-      brush.fillRect(x, y, winter || current === 'Summer' ? 1 : 2, 1)
-      if (current === 'Autumn' || current === 'Spring')
-        brush.fillRect(x + 1, y + 1, 1, 1)
-    }
-    brush.globalAlpha = 1
-    atmosphere(brush, t, 240, 135, current)
   }
 }
 function drawBottle(t, w, h) {
